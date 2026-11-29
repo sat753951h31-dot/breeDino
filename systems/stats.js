@@ -6,7 +6,7 @@ let activeTreasures = {};
 let activeFacility = {};
 
 function getGenerationMultiplier(generation) {
-  return Math.pow(1.09, generation);
+  return Math.pow(1.07, generation);
 }
 
 function getRarityMultiplier(rarity) {
