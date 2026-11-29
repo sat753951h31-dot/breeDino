@@ -26,7 +26,7 @@ export function createExploreActions(ctx) {
 
   function getLoopStatMultiplier() {
     const loop = game.worldLoop ?? 1;
-    return Math.pow(2.2, loop - 1);
+    return Math.pow(1.9, loop - 1);
   }
 
   function getLoopExpMultiplier() {
