@@ -160,16 +160,16 @@ export function createExpeditionActions(ctx) {
       const wood = Math.floor((2 + Math.floor(Math.random() * 3)) * powerMult);
       const raw = Math.floor((5 + Math.floor(Math.random() * 4)) * powerMult);
       const good = Math.floor((2 + (Math.random() < 0.4 + luckBonus ? 1 : 0)) * powerMult);
-      game.materials.wood += wood;
-      game.foods.raw += raw;
-      game.foods.good += good;
+      game.materials.wood = (game.materials.wood ?? 0) + wood;
+      game.foods.raw = (game.foods.raw ?? 0) + raw;
+      game.foods.good = (game.foods.good ?? 0) + good;
       rewards.push(`🪵 古代の木材×${wood}`, `🍖 生肉×${raw}`, `🥩 上質肉×${good}`);
     } else if (course.areaLevel === 2) {
       const wood = Math.floor((3 + Math.floor(Math.random() * 3)) * powerMult);
       const stone = Math.floor((1 + Math.floor(Math.random() * 3)) * powerMult);
       const crystal = Math.max(2, Math.floor((2 + (Math.random() < 0.4 + luckBonus ? 1 : 0)) * (powerMult >= 1.5 ? 1.5 : 1)));
-      game.materials.wood += wood;
-      game.materials.stone += stone;
+      game.materials.wood = (game.materials.wood ?? 0) + wood;
+      game.materials.stone = (game.materials.stone ?? 0) + stone;
       game.items.breedCrystal = (game.items.breedCrystal ?? 0) + crystal;
       game.stats.crystalsEarned = (game.stats.crystalsEarned ?? 0) + crystal;
       rewards.push(`🪵 木材×${wood}`, `🪨 神秘の石材×${stone}`, `💎 結晶×${crystal}`);
@@ -178,18 +178,18 @@ export function createExpeditionActions(ctx) {
       const wood = Math.floor((3 + Math.floor(Math.random() * 2)) * powerMult);
       const rarity = Math.random() < (0.45 + luckBonus) ? "purple" : "blue";
       const size = Math.random() < 0.35 ? "large" : "normal";
-      game.materials.stone += stone;
-      game.materials.wood += wood;
+      game.materials.stone = (game.materials.stone ?? 0) + stone;
+      game.materials.wood = (game.materials.wood ?? 0) + wood;
       game.wildEggs.push(createWildEgg(size, rarity, currentHatchMult()));
       const prem = Math.max(2, Math.floor(2 * (powerMult >= 1.75 ? 1.5 : 1)));
-      game.foods.premium += prem;
+      game.foods.premium = (game.foods.premium ?? 0) + prem;
       rewards.push(`🪨 石材×${stone}`, `🪵 木材×${wood}`, `🥚 野生卵(${getEggRarityLabel(rarity)})`, `✨ 極上肉×${prem}`);
     } else if (course.areaLevel === 4) {
       const ore = Math.floor((1 + Math.floor(Math.random() * 3)) * powerMult);
       const stone = Math.floor((4 + Math.floor(Math.random() * 3)) * powerMult);
       const crystal = Math.floor(3 * (powerMult >= 1.5 ? 1.5 : 1));
-      game.materials.ore += ore;
-      game.materials.stone += stone;
+      game.materials.ore = (game.materials.ore ?? 0) + ore;
+      game.materials.stone = (game.materials.stone ?? 0) + stone;
       game.items.breedCrystal = (game.items.breedCrystal ?? 0) + crystal;
       game.stats.crystalsEarned = (game.stats.crystalsEarned ?? 0) + crystal;
       rewards.push(`🔮 星屑の鉱石×${ore}`, `🪨 石材×${stone}`, `💎 結晶×${crystal}`);
@@ -204,11 +204,11 @@ export function createExpeditionActions(ctx) {
       const prem = Math.floor(4 * (powerMult >= 1.5 ? 1.5 : 1));
       const rarity = Math.random() < (0.45 + luckBonus) ? "rainbow" : "purple";
       const size = Math.random() < 0.45 ? "giant" : "large";
-      game.materials.ore += ore;
-      game.materials.stone += stone;
+      game.materials.ore = (game.materials.ore ?? 0) + ore;
+      game.materials.stone = (game.materials.stone ?? 0) + stone;
       game.items.breedCrystal = (game.items.breedCrystal ?? 0) + crystal;
       game.stats.crystalsEarned = (game.stats.crystalsEarned ?? 0) + crystal;
-      game.foods.premium += prem;
+      game.foods.premium = (game.foods.premium ?? 0) + prem;
       game.wildEggs.push(createWildEgg(size, rarity, currentHatchMult()));
       rewards.push(`🔮 鉱石×${ore}`, `🪨 石材×${stone}`, `🥚 野生卵(${getEggRarityLabel(rarity)})`, `💎 結晶×${crystal}`, `✨ 極上肉×${prem}`);
     } else if (course.areaLevel === 6) {
@@ -218,11 +218,11 @@ export function createExpeditionActions(ctx) {
       const prem = Math.floor(6 * (powerMult >= 1.5 ? 1.5 : 1));
       const rarity = Math.random() < (0.65 + luckBonus) ? "rainbow" : "purple";
       const size = Math.random() < 0.60 ? "giant" : "large";
-      game.materials.ore += ore;
-      game.materials.stone += stone;
+      game.materials.ore = (game.materials.ore ?? 0) + ore;
+      game.materials.stone = (game.materials.stone ?? 0) + stone;
       game.items.breedCrystal = (game.items.breedCrystal ?? 0) + crystal;
       game.stats.crystalsEarned = (game.stats.crystalsEarned ?? 0) + crystal;
-      game.foods.premium += prem;
+      game.foods.premium = (game.foods.premium ?? 0) + prem;
       game.wildEggs.push(createWildEgg(size, rarity, currentHatchMult()));
       rewards.push(`🔮 鉱石×${ore}`, `🪨 石材×${stone}`, `🥚 野生卵(${getEggRarityLabel(rarity)})`, `💎 結晶×${crystal}`, `✨ 極上肉×${prem}`);
     }
