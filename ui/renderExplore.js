@@ -7,7 +7,7 @@ import { AREA_BOSSES } from "../data/bosses.js";
 import { renderDinoAvatar } from "./dinoVisual.js";
 import { updateIdleStage } from "./battleStage.js";
 import { getDinoType, getTypePassive, getFoodLabelsForType } from "../data/types.js";
-import { getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge } from "./renderHelpers.js";
+import { getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge, isSelectInteracting } from "./renderHelpers.js";
 
 function getLogClass(text) {
   if (text.startsWith("===")) return "log-divider";
@@ -333,7 +333,7 @@ export function renderActiveDino(game, handlers) {
 }
 
 export function renderExploreBox(game, state, handlers) {
-  if (document.activeElement?.id === "areaSelect") return;
+  if (isSelectInteracting("areaSelect")) return;
 
   const el = document.getElementById("exploreAreaBox");
   if (!el) return;

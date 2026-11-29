@@ -7,7 +7,7 @@ import { getChildMaxLevelInfo, getRequiredCrystals } from "../systems/breeding.j
 import { getTraitData } from "../data/traits.js";
 import { renderDinoAvatar } from "./dinoVisual.js";
 import { getDinoType, getFoodLabelsForType } from "../data/types.js";
-import { getSpeciesName, getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge } from "./renderHelpers.js";
+import { getSpeciesName, getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge, isSelectInteracting } from "./renderHelpers.js";
 
 const RARITY_RANK = { white: 1, blue: 2, purple: 3, rainbow: 4 };
 
@@ -19,7 +19,7 @@ export function renderDinoList(game, state, handlers) {
   const speciesSelect = document.getElementById("filterSpecies");
   const keyword = (state.filterName ?? "").trim().toLowerCase();
 
-  if (speciesSelect) {
+  if (speciesSelect && !isSelectInteracting("filterSpecies")) {
     const countMap = new Map();
     game.dinos.forEach(d => {
       countMap.set(d.speciesId, (countMap.get(d.speciesId) ?? 0) + 1);

@@ -82,3 +82,43 @@ export function renderMutantBadge(dino) {
 
   return `<span class="badge-mutant" data-badge-title="🧬 突然変異【MUTANT】" data-badge-desc="${desc}">🧬 MUTANT</span>`;
 }
+
+// =========================================
+// 📱 スマホ用：リストボックス（<select>）操作中の再描画ガード
+// =========================================
+let activeSelectId = null;
+let activeSelectTime = 0;
+
+if (typeof document !== "undefined") {
+  const startSelectInteract = (e) => {
+    const sel = e.target.closest("select");
+    if (sel && sel.id) {
+      activeSelectId = sel.id;
+      activeSelectTime = Date.now();
+    } else if (activeSelectId && !e.target.closest(`#${activeSelectId}`)) {
+      // リスト以外の場所をタップしたらロック解除
+      activeSelectId = null;
+    }
+  };
+
+  document.addEventListener("touchstart", startSelectInteract, { passive: true });
+  document.addEventListener("mousedown", startSelectInteract);
+  document.addEventListener("focusin", startSelectInteract);
+
+  // 項目を選び終えたら即座にロック解除
+  document.addEventListener("change", (e) => {
+    if (e.target.tagName === "SELECT") {
+      activeSelectId = null;
+    }
+  });
+}
+
+export function isSelectInteracting(selectId) {
+  if (activeSelectId !== selectId) return false;
+  // キャンセル等で閉じられた場合の安全タイムアウト（15秒）
+  if (Date.now() - activeSelectTime > 15000) {
+    activeSelectId = null;
+    return false;
+  }
+  return true;
+}

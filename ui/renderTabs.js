@@ -8,7 +8,7 @@ import { FACILITIES, FACILITY_MATERIALS, MAX_FACILITY_LEVEL, CRAFT_RECIPES, getM
 import { renderDinoAvatar } from "./dinoVisual.js";
 import { AREA_EXPEDITIONS } from "../data/expeditions.js";
 import { getDinoType } from "../data/types.js";
-import { getSpeciesName, getSpeciesDetail, getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge } from "./renderHelpers.js";
+import { getSpeciesName, getSpeciesDetail, getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge, isSelectInteracting } from "./renderHelpers.js";
 
 // 7. 図鑑
 export function renderDex(game, state) {
@@ -516,7 +516,7 @@ export function renderExpeditionTab(game, handlers) {
     id => id !== game.activeDinoId && !busyIds.has(id) && game.dinos.some(d => d.uid === id)
   );
 
-  if (document.activeElement?.id !== "expAreaSelect") {
+  if (!isSelectInteracting("expAreaSelect")) {
     const canLaunch = activeExps.length < maxTeams && validDraftMembers.length > 0;
     const luckyCount = validDraftMembers.filter(id => {
       const d = game.dinos.find(dino => dino.uid === id);
