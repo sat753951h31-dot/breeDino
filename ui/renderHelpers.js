@@ -110,7 +110,7 @@ if (typeof document !== "undefined") {
     if (e.target.tagName === "SELECT") {
       activeSelectId = null;
     }
-  });
+  }, true);
 }
 
 export function isSelectInteracting(selectId) {
