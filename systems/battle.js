@@ -116,7 +116,7 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   const eMatchup = getTypeMatchupMultiplier(eType.id, pType.id);
 
   const pTerrain = getTerrainMultiplier(pType.id, isSeaArea);
-  const eTerrain = getTerrainMultiplier(eType.id, isSeaArea);
+  const eTerrain = Math.min(1.0, getTerrainMultiplier(eType.id, isSeaArea));
 
   // 相性ログの表示
   if (pMatchup > 1) {
@@ -135,11 +135,8 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
     addLog(`🌊 【水中ペナルティ】海エリアのため ${player.name}（${pType.name}）の能力が 0.75倍 に低下…`);
   }
 
-  if (eType.id === "marine") {
-    addLog(isSeaArea
-      ? `🌊 野生の ${enemy.name} が海エリアの恩恵を受けている！`
-      : `🏜️ 野生の ${enemy.name} は陸上のため動きが鈍い！`
-    );
+  if (eType.id === "marine" && !isSeaArea) {
+    addLog(`🏜️ 野生の ${enemy.name} は陸上のため動きが鈍い！`);
   }
 
   // プレイヤーの特性効果を取得
