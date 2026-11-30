@@ -688,29 +688,71 @@
 }
 
 /* 💕 5周目解放：つがい（パートナー）1行コンパクトバー */
+/* 💕 5周目解放：つがい（パートナー）2段コンパクト枠 ＆ 装飾ボタン */
 .partner-bond-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-  padding: 5px 8px;
-  border-radius: 6px;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
   background-color: #fff5f8;
   border: 1px dashed #f48fb1;
-  font-size: 0.82em;
+  font-size: 0.84em;
+  box-sizing: border-box;
 }
 
 .partner-bond-row.is-paired {
   border-style: solid;
+  border-width: 1.5px;
   border-color: #ec407a;
   background: linear-gradient(90deg, #fff0f6 0%, #fff8fa 100%);
+}
+
+.partner-bond-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
 }
 
 .partner-bond-label {
   white-space: nowrap;
   font-weight: bold;
   color: #ad1457;
+}
+
+.partner-bond-name {
+  font-weight: bold;
+  color: #333;
+  font-size: 0.96em;
+  padding-left: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-partner-open {
+  margin: 0;
+  padding: 4px 11px;
+  font-size: 0.88em;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(90deg, #ec407a 0%, #d81b60 100%);
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 #880e4f;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-partner-open:hover {
+  filter: brightness(1.08);
+}
+
+.btn-partner-open:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #880e4f;
 }
 
 .partner-select {

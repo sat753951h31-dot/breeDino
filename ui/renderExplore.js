@@ -267,14 +267,14 @@ export function renderActiveDino(game, handlers) {
       partnerRow.className = `partner-bond-row ${currentPartner ? "is-paired" : ""}`;
       const labelEl = partnerRow.querySelector(".partner-bond-label");
       if (labelEl) {
-        labelEl.innerHTML = `💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}：`;
+        labelEl.innerHTML = `💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}`;
       }
       const nameEl = partnerRow.querySelector(".partner-bond-name");
       if (nameEl) nameEl.textContent = partnerStatusText;
 
       const openBtn = document.getElementById("openPartnerModalBtn");
       if (openBtn) {
-        openBtn.textContent = currentPartner ? "変更" : "設定";
+        openBtn.textContent = currentPartner ? "🔄 変更" : "⚙️ 設定";
       }
     }
 
@@ -338,13 +338,13 @@ export function renderActiveDino(game, handlers) {
 
     ${isPartnerUnlocked ? `
       <div class="partner-bond-row ${currentPartner ? "is-paired" : ""}">
-        <div class="partner-bond-info">
-          <span class="partner-bond-label">💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}：</span>
-          <span class="partner-bond-name">${partnerStatusText}</span>
+        <div class="partner-bond-top">
+          <span class="partner-bond-label">💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}</span>
+          <button type="button" id="openPartnerModalBtn" class="btn-partner-open js-open-partner">
+            ${currentPartner ? "🔄 変更" : "⚙️ 設定"}
+          </button>
         </div>
-        <button type="button" id="openPartnerModalBtn" class="btn-partner-open js-open-partner">
-          ${currentPartner ? "変更" : "設定"}
-        </button>
+        <div class="partner-bond-name">${partnerStatusText}</div>
       </div>
     ` : ""}
 

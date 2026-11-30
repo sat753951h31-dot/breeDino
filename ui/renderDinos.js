@@ -238,6 +238,7 @@ export function renderDinoList(game, state, handlers) {
         <div class="card-badges">
           ${renderGenBadge(dino)}
           <span class="badge-type type-${dinoType.id}" title="${dinoType.desc}">${dinoType.icon} ${dinoType.name}</span>
+          ${isPartner ? `<span class="badge-partner">💕 つがい</span>` : ""}
           ${bloodlineBonus > 0 ? `<span class="badge-bloodline">📈上限+${bloodlineBonus}</span>` : ""}
           ${renderRarityBadge(dino)}
           <span class="badge-trait" title="${trait.desc}" data-trait-name="${trait.icon} ${trait.name}" data-trait-desc="${trait.desc}">${trait.icon} ${trait.name}</span>

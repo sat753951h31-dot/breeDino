@@ -749,3 +749,21 @@
   background-color: #fce4ec;
   border: 1px solid #f48fb1;
 }
+
+/* 💕 つがい設定中のカード枠 ＆ バッジ */
+.dino-card.is-partner {
+  border-color: #ec407a;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
+}
+
+.badge-partner {
+  display: inline-block;
+  font-size: 0.75em;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #fce4ec;
+  color: #ad1457;
+  border: 1px solid #f48fb1;
+  margin-right: 4px;
+}
