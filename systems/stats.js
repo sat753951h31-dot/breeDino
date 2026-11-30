@@ -101,3 +101,7 @@ export function getTreasureBonuses() {
 export function syncFacilities(facilityObj = {}) {
   activeFacility = facilityObj ?? {};
 }
+
+export function getActiveFacility() {
+  return activeFacility;
+}

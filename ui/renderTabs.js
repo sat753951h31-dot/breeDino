@@ -323,6 +323,7 @@ export function renderFacility(game, handlers) {
     const isMonumentUnlocked = maxedCount >= FACILITIES.length;
 
     const monLv = facState.monumentLevel ?? 0;
+    const monDefPercent = Math.min(30, Math.floor(monLv / 5) * 5);
     const plan = getMonumentUpgradeCost(monLv);
     const canAffordMon =
       isMonumentUnlocked &&
@@ -336,14 +337,14 @@ export function renderFacility(game, handlers) {
           <h3>🗿 古代のモニュメント（無限強化）</h3>
           <span class="fac-lv-badge">
             ${isMonumentUnlocked
-              ? `Lv.${monLv}（全ステ +${monLv * 2}%）`
+              ? `Lv.${monLv}（全ステ +${monLv * 2}% / 被ダメ -${monDefPercent}%）`
               : `🔒 未解放（MAX施設: ${maxedCount} / ${FACILITIES.length}）`
             }
           </span>
         </div>
         <p class="fac-desc">
           <strong>【解放条件】上の基本4施設すべてが Lv.MAX になると活性化します。</strong><br>
-          上限なしで強化できる古代の石碑。遠征素材を捧げるたびに全恐竜の攻撃・HP・素早さが +2% ずつ永遠に上昇します。
+          上限なしで強化できる古代の石碑。遠征素材を捧げるたびに全恐竜の攻撃・HP・素早さが +2% ずつ永遠に上昇し、さらに <strong>Lv.5ごとに被ダメージ -5%（最大 -30%）</strong> の加護が得られます。
         </p>
         <div class="monument-action-row">
           <div class="facility-cost">

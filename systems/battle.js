@@ -2,6 +2,8 @@ import { DINO_SPECIES } from "../data/dinos.js";
 import { AREAS } from "../data/areas.js";
 import { getTraitData } from "../data/traits.js";
 import { getDinoType, getTypeMatchupMultiplier, getTerrainMultiplier, getTypePassive } from "../data/types.js";
+import { getFacilityBonuses } from "../data/facilities.js";
+import { getActiveFacility } from "./stats.js";
 
 const SIZE_RANK = {
   small: 1,
@@ -178,6 +180,13 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   // 世代による被ダメージ軽減（1世代ごとに 2% 軽減 / 最大 75% 軽減）
   const playerGen = player.generation ?? 0;
   const genDefReduction = Math.min(0.75, playerGen * 0.02);
+
+  const fBonus = getFacilityBonuses(getActiveFacility());
+  const monDefReduction = fBonus.monumentDefReduction ?? 0;
+  if (monDefReduction > 0) {
+    enemyAtk = Math.max(1, Math.floor(enemyAtk * (1 - monDefReduction)));
+  }
+
   enemyAtk = Math.max(1, Math.floor(enemyAtk * (1 - genDefReduction)));
   
   // 素早さにも海エリア地形補正を反映
@@ -193,6 +202,9 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   addLog(`⚔️ ${enemy.name} (Lv${enemy.huntLevel}) と遭遇`);
   if (genDefReduction > 0) {
     addLog(`🧬 血統の加護（F${playerGen}）：被ダメージ -${Math.round(genDefReduction * 100)}%！`);
+  }
+  if (monDefReduction > 0) {
+    addLog(`🗿 古代のモニュメントの加護：被ダメージ -${Math.round(monDefReduction * 100)}%！`);
   }
   if (affection > 0) {
     addLog(`💖 親密度ボーナス（${affection}/100）：与ダメージ +${Math.round(affection * 0.2)}%！`);

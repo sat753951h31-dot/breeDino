@@ -130,6 +130,7 @@ export function getFacilityBonuses(facility = {}) {
   const arnInfo = arnDef?.levels.find(l => l.level === (facility.arenaLevel ?? 0));
 
   const monumentLv = facility.monumentLevel ?? 0;
+  const monumentDefReduction = Math.min(0.30, Math.floor(monumentLv / 5) * 0.05);
 
   return {
     hatchTimeMult: incInfo ? Math.max(0.1, 1 - incInfo.val) : 1.0,
@@ -138,7 +139,8 @@ export function getFacilityBonuses(facility = {}) {
     foodExpMult: kitInfo ? kitInfo.foodExpMult : 0,
     healBonus: kitInfo ? kitInfo.healBonus : 0,
     // 闘技場（最大+25%） ＋ モニュメント（Lv1ごとに+2%・上限なし）
-    statMult: (arnInfo ? arnInfo.statMult : 0) + (monumentLv * 0.02)
+    statMult: (arnInfo ? arnInfo.statMult : 0) + (monumentLv * 0.02),
+    monumentDefReduction
   };
 }
 
