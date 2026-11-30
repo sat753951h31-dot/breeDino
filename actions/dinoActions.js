@@ -51,6 +51,11 @@ export function createDinoActions(ctx) {
       return;
     }
 
+    if (dinoId === game.partnerDinoId) {
+    alert("💕 つがいとして同行中の恐竜は逃がせません！先に解除してください。");
+    return;
+    }
+
     const index = game.dinos.findIndex(d => d.uid === dinoId);
     if (index === -1) return;
 
@@ -152,6 +157,35 @@ export function createDinoActions(ctx) {
     update();
   }
 
+  // 💕 つがい（パートナー）設定
+  function handleSetPartner(partnerId) {
+    if (!partnerId) {
+      game.partnerDinoId = null;
+      update();
+      return;
+    }
+
+    const activeDino = game.dinos.find(d => d.uid === game.activeDinoId);
+    const partnerDino = game.dinos.find(d => d.uid === partnerId);
+    if (!activeDino || !partnerDino) return;
+    if (getBusyExpeditionDinoIds().has(partnerId)) return;
+
+    if (
+      partnerDino.speciesId !== activeDino.speciesId ||
+      (partnerDino.generation ?? 0) !== (activeDino.generation ?? 0) ||
+      partnerDino.sex === activeDino.sex
+    ) {
+      return;
+    }
+
+    if (game.expeditionDraft?.memberIds) {
+      game.expeditionDraft.memberIds = game.expeditionDraft.memberIds.filter(id => id !== partnerId);
+    }
+    game.partnerDinoId = partnerId;
+    addLog(`💕 「${partnerDino.name}」をつがい（パートナー）に設定した！`);
+    update();
+  }
+
   // 血統書表示
   function handleShowPedigree(dinoId) {
     const dino = game.dinos.find(d => d.uid === dinoId);
@@ -204,6 +238,7 @@ export function createDinoActions(ctx) {
       if (dino.mutant) return false;
       if (dino.color && dino.color !== "normal") return false;
       if (isF0Only && (dino.generation ?? 0) !== 0) return false;
+      if (dino.uid === game.activeDinoId || dino.uid === game.partnerDinoId) return false;
 
       const r = dino.rarityType ?? "white";
       return allowedRarities.includes(r);
@@ -309,6 +344,7 @@ export function createDinoActions(ctx) {
       if (d.color && d.color !== "normal") return false;
       if (busyIds.has(d.uid)) return false;
       if (d.uid === selectedMale || d.uid === selectedFemale) return false;
+      if (d.uid === game.activeDinoId || d.uid === game.partnerDinoId) return false;
       return true;
     });
 
@@ -524,6 +560,7 @@ export function createDinoActions(ctx) {
     handleFeed,
     handleRename,
     handleToggleLock,
+    handleSetPartner,
     handleShowPedigree,
     handleBulkRelease,
     getRainbowCrystalReturn,

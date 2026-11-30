@@ -57,6 +57,23 @@ export function createExploreActions(ctx) {
     return 3;
   }
 
+  function grantSharedExpToPartner(expAmount) {
+    if ((game.worldLoop ?? 1) < 5 || !game.partnerDinoId || expAmount <= 0) return;
+    const activeDino = game.dinos.find(d => d.uid === game.activeDinoId);
+    const partner = game.dinos.find(d => d.uid === game.partnerDinoId);
+    if (!activeDino || !partner) {
+      game.partnerDinoId = null;
+      return;
+    }
+    if (
+      partner.speciesId === activeDino.speciesId &&
+      (partner.generation ?? 0) === (activeDino.generation ?? 0) &&
+      partner.sex !== activeDino.sex
+    ) {
+      addExp(partner, expAmount);
+    }
+  }
+
   async function handleExplore(isAuto = false) {
     if (!isAuto && !canAct(300)) return;
 
@@ -111,12 +128,15 @@ export function createExploreActions(ctx) {
         name: `${loopPrefix}${rawEnemy.name}`,
         baseAtk: Math.floor(rawEnemy.baseAtk * loopMult),
         baseHp: Math.floor(rawEnemy.baseHp * loopMult),
-        baseSpd: Math.floor(rawEnemy.baseSpd * (1 + ((game.worldLoop ?? 1) - 1) * 0.35))
+        baseSpd: Math.max(1, Math.floor(rawEnemy.baseSpd * (1 + (loopMult - 1) * 0.6))),
       };
 
-      const result = battle(activeDino, stats, enemy, isCritical, addLog, Boolean(area.isSea));
-      battleRecords.push({ enemy, win: result.win, isBoss: false });
+      const loop = game.worldLoop ?? 1;
+      const hasValidPartner = loop >= 5 && game.partnerDinoId && game.dinos.some(d => d.uid === game.partnerDinoId);
+      const partnerBonusRate = hasValidPartner ? Math.floor(loop / 5) * 0.10 : 0;
 
+      const result = battle(activeDino, stats, enemy, isCritical, addLog, Boolean(area.isSea), partnerBonusRate);
+      battleRecords.push({ enemy, win: result.win, isBoss: false });
       if (!result.win) {
         isDefeated = true;
         break;
@@ -148,6 +168,7 @@ export function createExploreActions(ctx) {
       );
       addLog(`✅ ${enemy.name} を倒した！（EXP +${gainedExp}${i > 1 ? ` / 連戦ボーナス×${streakMult}` : ""}）`);
       addExp(activeDino, gainedExp);
+      grantSharedExpToPartner(gainedExp);
 
       const prevProgress = game.areaProgress[areaLevel] ?? 0;
       const nextProgress = Math.min(100, prevProgress + area.progressPerWin);
@@ -257,6 +278,7 @@ export function createExploreActions(ctx) {
 
         clearSelectedBreedParent(activeDino.uid);
         game.activeDinoId = game.dinos.length > 0 ? game.dinos[0].uid : null;
+        game.partnerDinoId = null;
 
         game.stats.dinosLost = (game.stats.dinosLost ?? 0) + 1;
         game.items.breedCrystal = (game.items.breedCrystal ?? 0) + 1;
@@ -374,11 +396,15 @@ export function createExploreActions(ctx) {
       name: `${loopPrefix}${boss.name}`,
       baseAtk: Math.floor(boss.baseAtk * loopMult),
       baseHp: Math.floor(boss.baseHp * loopMult),
-      baseSpd: Math.floor(boss.baseSpd * (1 + ((game.worldLoop ?? 1) - 1) * 0.35))
+      baseSpd: Math.max(1, Math.floor(boss.baseSpd * (1 + (loopMult - 1) * 0.6)))
     };
 
     const area = AREAS.find(a => a.level === areaLevel) ?? AREAS[0];
-    const result = battle(activeDino, stats, bossEnemy, wasCriticalAtStart, addLog, Boolean(area.isSea));
+    const loop = game.worldLoop ?? 1;
+    const hasValidPartner = loop >= 5 && game.partnerDinoId && game.dinos.some(d => d.uid === game.partnerDinoId);
+    const partnerBonusRate = hasValidPartner ? Math.floor(loop / 5) * 0.10 : 0;
+
+    const result = battle(activeDino, stats, bossEnemy, wasCriticalAtStart, addLog, Boolean(area.isSea), partnerBonusRate);
 
     await playExploreSequence(activeDino, areaLevel, [{ enemy: bossEnemy, win: result.win, isBoss: true }]);
 
@@ -389,6 +415,7 @@ export function createExploreActions(ctx) {
 
         clearSelectedBreedParent(activeDino.uid);
         game.activeDinoId = game.dinos.length > 0 ? game.dinos[0].uid : null;
+        game.partnerDinoId = null;
 
         game.stats.dinosLost = (game.stats.dinosLost ?? 0) + 1;
         game.items.breedCrystal = (game.items.breedCrystal ?? 0) + 1;
@@ -429,6 +456,7 @@ export function createExploreActions(ctx) {
 
     addLog(`👑 【ボス撃破！】「${boss.name}」を打ち倒した！（EXP +${gainedExp}）`);
     addExp(activeDino, gainedExp);
+    grantSharedExpToPartner(gainedExp);
 
     game.bossCleared ??= {};
     const isFirstClear = !game.bossCleared[areaLevel];

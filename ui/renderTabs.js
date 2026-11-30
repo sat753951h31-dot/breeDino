@@ -524,7 +524,7 @@ export function renderExpeditionTab(game, handlers) {
       return d?.trait === "hunter";
     }).length;
     const luckPercent = luckyCount * 10;
-    const standbyCount = game.dinos.filter(d => d.uid !== game.activeDinoId && !busyIds.has(d.uid)).length;
+    const standbyCount = game.dinos.filter(d => d.uid !== game.activeDinoId && d.uid !== game.partnerDinoId && !busyIds.has(d.uid)).length;
 
     const selectedCourse = AREA_EXPEDITIONS.find(item => item.areaLevel === selectedLevel) ?? AREA_EXPEDITIONS.at(0);
 
@@ -571,7 +571,7 @@ export function renderExpeditionTab(game, handlers) {
   }
 
   const standbyDinos = game.dinos
-    .filter(d => d.uid !== game.activeDinoId)
+    .filter(d => d.uid !== game.activeDinoId && d.uid !== game.partnerDinoId)
     .sort((a, b) => {
       const busyA = busyIds.has(a.uid) ? 1 : 0;
       const busyB = busyIds.has(b.uid) ? 1 : 0;

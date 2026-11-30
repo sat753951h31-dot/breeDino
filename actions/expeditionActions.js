@@ -56,7 +56,7 @@ export function createExpeditionActions(ctx) {
     const busyIds = getBusyExpeditionDinoIds();
 
     const candidates = game.dinos.filter(
-      d => d.uid !== game.activeDinoId && !busyIds.has(d.uid)
+      d => d.uid !== game.activeDinoId && d.uid !== game.partnerDinoId && !busyIds.has(d.uid)
     );
 
     if (candidates.length === 0) {

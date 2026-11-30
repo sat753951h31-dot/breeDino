@@ -738,3 +738,14 @@
   color: #e65100;
   cursor: default;
 }
+
+.partner-protect-label {
+  text-align: center;
+  font-size: 0.8em;
+  font-weight: bold;
+  border-radius: 4px;
+  padding: 4px;
+  color: #ad1457;
+  background-color: #fce4ec;
+  border: 1px solid #f48fb1;
+}

@@ -11,6 +11,7 @@ import { getBloodlineBonus, renderGenBadge, renderRarityBadge, renderMutantBadge
 
 function getLogClass(text) {
   if (text.startsWith("===")) return "log-divider";
+  if (text.startsWith("⚡")) return "log-followup";
   if (text.includes("🔴")) return "log-enemy-low";
   if (text.includes("🟠")) return "log-enemy-half";
   if (text.includes("☠️") || text.includes("🪦") || text.includes("❌") || text.includes("❗") || text.includes("⚠️")) {
@@ -179,6 +180,35 @@ export function renderActiveDino(game, handlers) {
     { key: "spd", label: "💨 素早IV", val: ev.spd ?? 0 }
   ];
 
+  const loop = game.worldLoop ?? 1;
+  const isPartnerUnlocked = loop >= 5;
+  const partnerBonusPercent = Math.floor(loop / 5) * 10;
+  const busyExpIds = new Set();
+  (game.expeditions ?? []).forEach(e => e.memberIds.forEach(id => busyExpIds.add(id)));
+
+  const partnerCandidates = isPartnerUnlocked
+    ? game.dinos.filter(d =>
+        d.uid !== activeDino.uid &&
+        !busyExpIds.has(d.uid) &&
+        d.speciesId === activeDino.speciesId &&
+        (d.generation ?? 0) === (activeDino.generation ?? 0) &&
+        d.sex !== activeDino.sex
+      )
+    : [];
+
+  if (game.partnerDinoId && !partnerCandidates.some(d => d.uid === game.partnerDinoId)) {
+    game.partnerDinoId = null;
+  }
+
+  const partnerOptionsHtml = [
+    `<option value="">なし（候補: ${partnerCandidates.length}体）</option>`,
+    ...partnerCandidates.map(d => {
+      const sel = d.uid === game.partnerDinoId ? "selected" : "";
+      const sexMark = d.sex === "male" ? "♂️" : "♀️";
+      return `<option value="${d.uid}" ${sel}>${sexMark}${d.name} (Lv.${d.level}/${d.maxLevel ?? 20})</option>`;
+    })
+  ].join("");
+
   // 差分更新（連打ズーム防止）
   if (el.dataset.renderedUid === activeDino.uid && el.querySelector(".bond-ev-panel")) {
     const lvEl = el.querySelector(".js-active-lv");
@@ -235,6 +265,15 @@ export function renderActiveDino(game, handlers) {
         btn.disabled = delta > 0 ? evRemain <= 0 : row.val <= 0;
       });
     });
+
+    const partnerSel = document.getElementById("partnerSelect");
+    if (partnerSel && !isSelectInteracting("partnerSelect")) {
+      partnerSel.innerHTML = partnerOptionsHtml;
+      partnerSel.onchange = (e) => {
+        e.target.blur();
+        handlers.onSetPartner(e.target.value || null);
+      };
+    }
 
     return;
   }
@@ -294,6 +333,13 @@ export function renderActiveDino(game, handlers) {
       <strong>${typePassive.label}：</strong>${typePassive.desc}
     </div>
 
+    ${isPartnerUnlocked ? `
+      <div class="partner-bond-row ${game.partnerDinoId ? "is-paired" : ""}">
+        <span class="partner-bond-label">💕 つがい${game.partnerDinoId ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}</span>
+        <select id="partnerSelect" class="partner-select">${partnerOptionsHtml}</select>
+      </div>
+    ` : ""}
+
     <div class="bond-ev-panel">
       <div class="gauge-label">
         <span>💖 親密度（与ダメ <strong class="js-aff-bonus">+${affectionBonus}%</strong>）</span>
@@ -326,6 +372,14 @@ export function renderActiveDino(game, handlers) {
 
   const resetEvBtn = document.getElementById("resetEvBtn");
   if (resetEvBtn) resetEvBtn.onclick = handlers.onResetEv;
+
+  const partnerSelectEl = document.getElementById("partnerSelect");
+  if (partnerSelectEl) {
+    partnerSelectEl.onchange = (e) => {
+      e.target.blur();
+      handlers.onSetPartner(e.target.value || null);
+    };
+  }
 
   el.querySelectorAll(".btn-ev-step").forEach(btn => {
     btn.onclick = () => handlers.onAdjustEv(btn.dataset.stat, Number(btn.dataset.delta));

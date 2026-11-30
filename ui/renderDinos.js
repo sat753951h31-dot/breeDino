@@ -119,7 +119,7 @@ export function renderDinoList(game, state, handlers) {
 
     const visibleTargetIds = list.filter(d => {
       if ((d.rarityType ?? "white") !== "rainbow") return false;
-      if (d.uid === game.activeDinoId) return false;
+      if (d.uid === game.activeDinoId || d.uid === game.partnerDinoId) return false;
       if (busyIds.has(d.uid)) return false;
       if (d.uid === state.selectedMale || d.uid === state.selectedFemale) return false;
       if (d.locked || d.mutant) return false;
@@ -206,11 +206,13 @@ export function renderDinoList(game, state, handlers) {
     const fruitCount = game.items?.traitFruit ?? 0;
     const elixirCount = game.items?.ivElixir ?? 0;
     const sizePotionCount = game.items?.sizePotion ?? 0;
+    const isPartner = game.partnerDinoId === dino.uid;
 
     const card = document.createElement("div");
     card.className = "dino-card";
 
     if (isActive) card.classList.add("is-active");
+    if (isPartner) card.classList.add("is-partner");
     if (isOnExpedition) card.classList.add("is-expedition");
     if (isSelected) card.classList.add("is-selected");
     if (dino.locked) card.classList.add("is-locked");
@@ -224,6 +226,7 @@ export function renderDinoList(game, state, handlers) {
       !isSelected &&
       !dino.locked &&
       !dino.mutant &&
+      !isPartner &&
       (!dino.color || dino.color === "normal");
 
     const isRainbowPicked = Boolean(state.isRainbowSelectMode && state.selectedRainbowIds?.has(dino.uid));
@@ -359,11 +362,13 @@ export function renderDinoList(game, state, handlers) {
           )
         : (isActive
             ? `<div class="active-protect-label">⭐ 現在の育成パートナー</div>`
-            : isOnExpedition
-              ? `<div class="expedition-protect-label">🏕️ 遠征隊として派遣中${dino.locked ? " (🔒)" : ""}</div>`
-              : dino.locked
-                ? `<div class="locked-label">🔒 保護ロック中</div>`
-                : `<button class="release-btn" data-id="${dino.uid}">👋 お別れする</button>`
+            : isPartner
+              ? `<div class="partner-protect-label">💕 つがい同行中</div>`
+              : isOnExpedition
+                ? `<div class="expedition-protect-label">🏕️ 遠征隊として派遣中${dino.locked ? " (🔒)" : ""}</div>`
+                : dino.locked
+                  ? `<div class="locked-label">🔒 保護ロック中</div>`
+                  : `<button class="release-btn" data-id="${dino.uid}">👋 お別れする</button>`
           )
       }
     `;

@@ -34,6 +34,7 @@ game.expeditions = game.expeditions.filter(e => e && Number.isFinite(e.endAt));
 if (!game.expeditionDraft || typeof game.expeditionDraft.areaLevel !== "number") {
   game.expeditionDraft = { areaLevel: 1, memberIds: [] };
 }
+if (game.partnerDinoId === undefined) game.partnerDinoId = null;
 
 game.dinos.forEach(dino => {
   const stats = calculateStats(dino);
@@ -294,17 +295,60 @@ const handlers = {
   onUseIvElixir: (dinoId) => dinoActions.handleUseIvElixir(typeof dinoId === "string" ? dinoId : game.activeDinoId),
   onUseSizePotion: (dinoId) => dinoActions.handleUseSizePotion(typeof dinoId === "string" ? dinoId : game.activeDinoId),
   onSetActive: (dinoId) => {
-    if (expeditionActions.getBusyExpeditionDinoIds().has(dinoId)) {
+    const busyIds = expeditionActions.getBusyExpeditionDinoIds();
+    if (busyIds.has(dinoId)) {
       alert("🏕️ 遠征中の恐竜は育成パートナーに設定できません！帰還を待ってください。");
       return;
     }
+
+    const prevActiveId = game.activeDinoId;
+    const prevPartnerId = game.partnerDinoId;
+    const newActive = game.dinos.find(d => d.uid === dinoId);
+
     if (game.expeditionDraft?.memberIds) {
       game.expeditionDraft.memberIds = game.expeditionDraft.memberIds.filter(id => id !== dinoId);
     }
+
     game.activeDinoId = dinoId;
     isAutoExploring = false;
+
+    // 💕 5周目以降：交配スロットの相方、または入れ替え元のつがいを自動設定
+    let nextPartnerId = null;
+    if ((game.worldLoop ?? 1) >= 5 && newActive) {
+      const isValidMate = (cand) =>
+        cand &&
+        cand.uid !== dinoId &&
+        !busyIds.has(cand.uid) &&
+        cand.speciesId === newActive.speciesId &&
+        (cand.generation ?? 0) === (newActive.generation ?? 0) &&
+        cand.sex !== newActive.sex;
+
+      // 1. 交配スロットにペアが揃っている場合、もう片方を自動選択
+      const breedOtherId =
+        dinoId === selectedMale ? selectedFemale :
+        dinoId === selectedFemale ? selectedMale : null;
+      const breedOther = breedOtherId ? game.dinos.find(d => d.uid === breedOtherId) : null;
+
+      if (isValidMate(breedOther)) {
+        nextPartnerId = breedOther.uid;
+        addLog(`💕 交配ペアの「${breedOther.name}」を自動でつがい（パートナー）に設定した！`);
+      } else if (dinoId === prevPartnerId) {
+        // 2. 現在のつがいとメインを入れ替えた場合、元のメインをつがいに維持
+        const prevActive = game.dinos.find(d => d.uid === prevActiveId);
+        if (isValidMate(prevActive)) {
+          nextPartnerId = prevActive.uid;
+        }
+      }
+    }
+
+    game.partnerDinoId = nextPartnerId;
+    if (nextPartnerId && game.expeditionDraft?.memberIds) {
+      game.expeditionDraft.memberIds = game.expeditionDraft.memberIds.filter(id => id !== nextPartnerId);
+    }
+
     update();
   },
+  onSetPartner: dinoActions.handleSetPartner,
 
   // 交配・孵化・スターター卵
   onSelectBreed: (dinoId) => {

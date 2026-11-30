@@ -649,6 +649,7 @@
 .log-line.log-rare { color: #ffd54f; font-weight: bold; }
 .log-line.log-success { color: #81c784; }
 .log-line.log-dodge { color: #4fc3f7; }
+.log-line.log-followup { color: #fff176; font-weight: bold; }
 .log-line.log-enemy-half { color: #e65100; font-weight: bold; }
 .log-line.log-enemy-low { color: #d32f2f; font-weight: bold; }
 
@@ -684,4 +685,41 @@
     height: 36px;
     font-size: 0.92em;
   }
+}
+
+/* 💕 5周目解放：つがい（パートナー）1行コンパクトバー */
+.partner-bond-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background-color: #fff5f8;
+  border: 1px dashed #f48fb1;
+  font-size: 0.82em;
+}
+
+.partner-bond-row.is-paired {
+  border-style: solid;
+  border-color: #ec407a;
+  background: linear-gradient(90deg, #fff0f6 0%, #fff8fa 100%);
+}
+
+.partner-bond-label {
+  white-space: nowrap;
+  font-weight: bold;
+  color: #ad1457;
+}
+
+.partner-select {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 0.95em;
+  border-radius: 5px;
+  border: 1px solid #f48fb1;
+  background-color: #fff;
 }

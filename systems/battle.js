@@ -81,30 +81,36 @@ export function getEnemyForHunt(areaLevel) {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
-function performAttack(attackerName, atk, atkSpd, defenderName, defenderHp, defSpd, addLog, dodgeBonus = 0, defMaxHp = 0, isPlayerAttack = false, sizeDodgeBonus = 0) {
+function performAttack(attackerName, atk, atkSpd, defenderName, defenderHp, defSpd, addLog, dodgeBonus = 0, defMaxHp = 0, isPlayerAttack = false, sizeDodgeBonus = 0, followUpRate = 0, followUpName = "") {
   if (Math.random() < getDodgeChance(defSpd, atkSpd, dodgeBonus, sizeDodgeBonus)) {
     addLog(`💨 ${defenderName} は素早く攻撃を回避した！`);
     return defenderHp;
   }
 
-  const nextHp = defenderHp - atk;
+  const getHpMark = (hp) => {
+    if (!isPlayerAttack || defMaxHp <= 0 || hp <= 0) return "";
+    const ratio = hp / defMaxHp;
+    if (ratio <= 0.25) return " 🔴";
+    if (ratio <= 0.50) return " 🟠";
+    return "";
+  };
 
-  // プレイヤーの攻撃時のみ、敵の残りHP割合でログに色判定用のマークを付与
-  let statusMark = "";
-  if (isPlayerAttack && defMaxHp > 0 && nextHp > 0) {
-    const ratio = nextHp / defMaxHp;
-    if (ratio <= 0.25) {
-      statusMark = " 🔴"; // 残り25%以下
-    } else if (ratio <= 0.50) {
-      statusMark = " 🟠"; // 残り50%以下
-    }
+  // 1撃目（通常攻撃）
+  let nextHp = defenderHp - atk;
+  addLog(`💥 ${attackerName} の攻撃！ ${atk}ダメージ${getHpMark(nextHp)}`);
+
+  // 2撃目（追撃発生時 ＆ 敵がまだ倒れていない場合）
+  if (isPlayerAttack && followUpRate > 0 && nextHp > 0) {
+    const bonusDmg = Math.max(1, Math.floor(atk * followUpRate));
+    nextHp -= bonusDmg;
+    const label = followUpName || "⚡ 追撃";
+    addLog(`⚡ 【${label}】さらに ${bonusDmg}ダメージ！${getHpMark(nextHp)}`);
   }
 
-  addLog(`💥 ${attackerName} の攻撃！ ${atk}ダメージ${statusMark}`);
   return nextHp;
 }
 
-export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea = false) {
+export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea = false, partnerBonusRate = 0) {
   let playerHp = Number(player.currentHp);
   if (Number.isNaN(playerHp)) playerHp = playerStats.hp;
 
@@ -165,12 +171,13 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   const enemySizeDodge = Math.max(0, (pRank - eRank) * 0.05);
   const affection = Math.min(100, player.affection ?? 0);
   const affectionMult = 1 + affection * 0.002;
+  const partnerMult = 1 + partnerBonusRate;
   const damageReduction = playerTrait?.effect?.damageReduction ?? 0;
 
   // 体格補正 × タイプ相性 × 海エリア地形補正 × 特性「鉄壁」を反映
   let playerAtk = Math.max(
     1,
-    Math.floor(playerStats.atk * playerSizeMult * pMatchup * pTerrain * affectionMult)
+    Math.floor(playerStats.atk * playerSizeMult * pMatchup * pTerrain * affectionMult * partnerMult)
   );
   let enemyAtk = Math.max(
     1,
@@ -190,16 +197,45 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   enemyAtk = Math.max(1, Math.floor(enemyAtk * (1 - genDefReduction)));
   
   // 素早さにも海エリア地形補正を反映
+  // 素早さにも海エリア地形補正を反映
   const playerSpd = playerStats.spd * pTerrain;
   const enemySpd = enemy.baseSpd * eTerrain;
-  
-    if (isCritical) {
+
+  // ⚡ 素早さ優位による「追撃（連撃）」ボーナスの判定
+  // ⚡ 素早さ優位による「追撃（連撃）」ボーナスの判定
+  const spdRatio = enemySpd > 0 ? (playerSpd / enemySpd) : 1;
+  let followUpRate = 0;
+  let followUpLabel = "";
+  let followUpShortName = "";
+
+  if (spdRatio >= 8.0) {
+    followUpRate = 0.85;
+    followUpShortName = "光速の乱舞";
+    followUpLabel = "⚡ 光速の乱舞（追撃 +85%）";
+  } else if (spdRatio >= 5.5) {
+    followUpRate = 0.60;
+    followUpShortName = "神速ラッシュ";
+    followUpLabel = "⚡ 神速ラッシュ（追撃 +60%）";
+  } else if (spdRatio >= 3.0) {
+    followUpRate = 0.35;
+    followUpShortName = "高速連撃";
+    followUpLabel = "⚡ 高速連撃（追撃 +35%）";
+  } else if (spdRatio >= 1.5) {
+    followUpRate = 0.20;
+    followUpShortName = "追撃";
+    followUpLabel = "⚡ 追撃（+20%）";
+  }
+
+  if (isCritical) {
     playerAtk = Math.max(1, Math.floor(playerAtk * 0.7));
   }
 
   const playerFirst = playerSpd >= enemySpd;
 
   addLog(`⚔️ ${enemy.name} (Lv${enemy.huntLevel}) と遭遇`);
+  if (followUpRate > 0) {
+    addLog(`💨 圧倒的スピード（${spdRatio.toFixed(1)}倍）：${followUpLabel} が発動！`);
+  }
   if (genDefReduction > 0) {
     addLog(`🧬 血統の加護（F${playerGen}）：被ダメージ -${Math.round(genDefReduction * 100)}%！`);
   }
@@ -208,6 +244,9 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
   }
   if (affection > 0) {
     addLog(`💖 親密度ボーナス（${affection}/100）：与ダメージ +${Math.round(affection * 0.2)}%！`);
+  }
+  if (partnerBonusRate > 0) {
+    addLog(`💕 つがい連携ボーナス：与ダメージ +${Math.round(partnerBonusRate * 100)}%！`);
   }
   if (damageTakenMult < 1) {
     addLog(`🛡️ 特性【鉄壁】により受けるダメージを ${Math.round((1 - damageTakenMult) * 100)}% 軽減！`);
@@ -228,7 +267,10 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
 
     if (playerFirst) {
       // 1. プレイヤーの攻撃
-      enemyHp = performAttack(player.name, playerAtk, playerSpd, enemy.name, enemyHp, enemySpd, addLog, 0, enemy.baseHp, true, enemySizeDodge);
+      enemyHp = performAttack(
+        player.name, playerAtk, playerSpd, enemy.name, enemyHp, enemySpd,
+        addLog, 0, enemy.baseHp, true, enemySizeDodge, followUpRate, followUpShortName
+      );
       if (enemyHp <= 0) break;
 
       // 2. 敵の攻撃
@@ -275,7 +317,10 @@ export function battle(player, playerStats, enemy, isCritical, addLog, isSeaArea
       if (playerHp <= 0) break;
 
       // 2. プレイヤーの攻撃
-      enemyHp = performAttack(player.name, playerAtk, playerSpd, enemy.name, enemyHp, enemySpd, addLog, 0, enemy.baseHp, true, enemySizeDodge);
+      enemyHp = performAttack(
+        player.name, playerAtk, playerSpd, enemy.name, enemyHp, enemySpd,
+        addLog, 0, enemy.baseHp, true, enemySizeDodge, followUpRate, followUpShortName
+      );
       if (enemyHp <= 0) break;
     }
 
