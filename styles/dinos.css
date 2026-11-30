@@ -767,3 +767,13 @@
   border: 1px solid #f48fb1;
   margin-right: 4px;
 }
+
+.btn-slot-active.is-partner {
+  background-color: #fce4ec;
+  border-color: #f06292;
+  color: #ad1457;
+}
+
+.btn-slot-active.is-partner:hover {
+  background-color: #f8bbd0;
+}

@@ -523,7 +523,7 @@ export function renderWildEggs(game, handlers) {
   });
 }
 
-function createParentSlotHtml(dino, roleLabel, roleClass, isActive = false) {
+function createParentSlotHtml(dino, roleLabel, roleClass, isActive = false, isPartner = false) {
   if (!dino) {
     return `
       <div class="parent-slot is-empty ${roleClass}">
@@ -542,11 +542,12 @@ function createParentSlotHtml(dino, roleLabel, roleClass, isActive = false) {
         <div class="slot-role">${roleLabel}</div>
         <button
           type="button"
-          class="btn-slot-active"
+          class="btn-slot-active ${isPartner ? "is-partner" : ""}"
           data-id="${dino.uid}"
           ${isActive ? "disabled" : ""}
+          title="${isPartner ? "現在つがいとして同行中（タップでメインと交代）" : ""}"
         >
-          ${isActive ? "⭐ 育成中" : "メインに設定"}
+          ${isActive ? "⭐ 育成中" : isPartner ? "💕 つがい中" : "メインに設定"}
         </button>
       </div>
       <h4>${dino.name} <small>Lv.${dino.level}</small></h4>
@@ -558,6 +559,7 @@ function createParentSlotHtml(dino, roleLabel, roleClass, isActive = false) {
       })}
       <div class="slot-badges">
         ${renderGenBadge(dino)}
+        ${isPartner ? `<span class="badge-partner">💕 つがい</span>` : ""}
         ${bloodlineBonus > 0 ? `<span class="badge-bloodline">📈上限+${bloodlineBonus}</span>` : ""}
         ${renderRarityBadge(dino)}
         <span class="badge-trait" title="${trait.desc}" data-trait-name="${trait.icon} ${trait.name}" data-trait-desc="${trait.desc}">${trait.icon} ${trait.name}</span>
@@ -639,9 +641,9 @@ export function renderBreedingStage(game, selectedMale, selectedFemale, handlers
       💎 生命の結晶：所持 <strong>${crystals}</strong> 個（1回の交配に <strong>${requiredCrystals}</strong> 個消費）
     </div>
     <div class="breeding-slots">
-      ${createParentSlotHtml(male, "♂️ オス親", "slot-male", male?.uid === game.activeDinoId)}
+      ${createParentSlotHtml(male, "♂️ オス親", "slot-male", male?.uid === game.activeDinoId, male?.uid === game.partnerDinoId)}
       <div class="breed-plus">＋</div>
-      ${createParentSlotHtml(female, "♀️ メス親", "slot-female", female?.uid === game.activeDinoId)}
+      ${createParentSlotHtml(female, "♀️ メス親", "slot-female", female?.uid === game.activeDinoId, female?.uid === game.partnerDinoId)}
     </div>
     ${previewHtml}
   `;

@@ -37,7 +37,10 @@ export function createExploreActions(ctx) {
 
   function getLoopExpMultiplier() {
     const loop = game.worldLoop ?? 1;
-    return Math.pow(1.6, loop - 1);
+    if (loop <= 5) {
+      return Math.pow(1.45, loop - 1);
+    }
+    return Math.pow(1.45, 4) * Math.pow(1.12, loop - 5);
   }
 
   function rollAreaEgg(minRarity) {
