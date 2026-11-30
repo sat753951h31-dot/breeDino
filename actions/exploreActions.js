@@ -30,9 +30,9 @@ export function createExploreActions(ctx) {
       return Math.pow(2.1, loop - 1);
     }
     if (loop <= 10) {
-      return Math.pow(2.1, 4) * Math.pow(1.35, loop - 5);
+      return Math.pow(2.1, 4) * Math.pow(1.18, loop - 5);
     }
-    return Math.pow(2.1, 4) * Math.pow(1.35, 5) * Math.pow(1.20, loop - 10);
+    return Math.pow(2.1, 4) * Math.pow(1.18, 5) * Math.pow(1.12, loop - 10);
   }
 
   function getLoopExpMultiplier() {
