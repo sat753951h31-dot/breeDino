@@ -699,3 +699,42 @@
   .breeding-slots { grid-template-columns: 1fr; gap: 8px; }
   .breed-plus { transform: rotate(90deg); margin: -4px 0; }
 }
+
+/* =========================================
+   交配親スロット右上の「メインに設定」ボタン
+========================================= */
+.slot-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.slot-header-row .slot-role {
+  margin-bottom: 0;
+}
+
+.btn-slot-active {
+  margin: 0;
+  padding: 3px 9px;
+  font-size: 0.78em;
+  font-weight: bold;
+  color: #333;
+  background-color: #ffffff;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-slot-active:hover:not(:disabled) {
+  background-color: #f0f0f0;
+}
+
+.btn-slot-active:disabled {
+  background-color: #fff3e0;
+  border-color: #ffb74d;
+  color: #e65100;
+  cursor: default;
+}

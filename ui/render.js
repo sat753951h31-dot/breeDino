@@ -66,7 +66,7 @@ export function renderGame(game, state, handlers) {
   renderWildEggs(game, handlers);
   renderDex(game, state);
   updateBreedBadge(game);
-  renderBreedingStage(game, state.selectedMale, state.selectedFemale);
+  renderBreedingStage(game, state.selectedMale, state.selectedFemale, handlers);
   renderRecords(game, state);
   renderTreasures(game);
   renderFacility(game, handlers);

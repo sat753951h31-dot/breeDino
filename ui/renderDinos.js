@@ -68,22 +68,42 @@ export function renderDinoList(game, state, handlers) {
     return true;
   });
 
+  const getMaxLv = (d) => d.maxLevel ?? (20 + (d.generation ?? 0) * 5);
+  const getTotalIv = (d) => (d.atkIv ?? 0) + (d.hpIv ?? 0) + (d.spdIv ?? 0);
+
   if (state.sortBy === "newest") {
     list = [...list].reverse();
   } else if (state.sortBy === "level") {
-    list.sort((a, b) => b.level - a.level);
+    list.sort((a, b) =>
+      (b.level - a.level) ||
+      ((b.generation ?? 0) - (a.generation ?? 0)) ||
+      (getTotalIv(b) - getTotalIv(a))
+    );
   } else if (state.sortBy === "maxLevel") {
-    list.sort((a, b) => {
-      const maxA = a.maxLevel ?? (20 + (a.generation ?? 0) * 5);
-      const maxB = b.maxLevel ?? (20 + (b.generation ?? 0) * 5);
-      return maxB - maxA;
-    });
+    list.sort((a, b) =>
+      (getMaxLv(b) - getMaxLv(a)) ||
+      ((b.generation ?? 0) - (a.generation ?? 0)) ||
+      (getTotalIv(b) - getTotalIv(a))
+    );
   } else if (state.sortBy === "rarity") {
-    list.sort((a, b) => (RARITY_RANK[b.rarityType] ?? 1) - (RARITY_RANK[a.rarityType] ?? 1));
+    list.sort((a, b) =>
+      ((RARITY_RANK[b.rarityType] ?? 1) - (RARITY_RANK[a.rarityType] ?? 1)) ||
+      ((b.generation ?? 0) - (a.generation ?? 0)) ||
+      (getTotalIv(b) - getTotalIv(a))
+    );
   } else if (state.sortBy === "generation") {
-    list.sort((a, b) => (b.generation ?? 0) - (a.generation ?? 0));
+    list.sort((a, b) =>
+      ((b.generation ?? 0) - (a.generation ?? 0)) ||
+      (getMaxLv(b) - getMaxLv(a)) ||
+      (getTotalIv(b) - getTotalIv(a))
+    );
   } else if (state.sortBy === "iv") {
-    list.sort((a, b) => (b.atkIv + b.hpIv + b.spdIv) - (a.atkIv + a.hpIv + a.spdIv));
+    list.sort((a, b) =>
+      (getTotalIv(b) - getTotalIv(a)) ||
+      ((b.generation ?? 0) - (a.generation ?? 0)) ||
+      (getMaxLv(b) - getMaxLv(a)) ||
+      (b.level - a.level)
+    );
   }
 
   const busyIds = new Set();
@@ -497,7 +517,7 @@ export function renderWildEggs(game, handlers) {
   });
 }
 
-function createParentSlotHtml(dino, roleLabel, roleClass) {
+function createParentSlotHtml(dino, roleLabel, roleClass, isActive = false) {
   if (!dino) {
     return `
       <div class="parent-slot is-empty ${roleClass}">
@@ -512,7 +532,17 @@ function createParentSlotHtml(dino, roleLabel, roleClass) {
 
   return `
     <div class="parent-slot ${roleClass}">
-      <div class="slot-role">${roleLabel}</div>
+      <div class="slot-header-row">
+        <div class="slot-role">${roleLabel}</div>
+        <button
+          type="button"
+          class="btn-slot-active"
+          data-id="${dino.uid}"
+          ${isActive ? "disabled" : ""}
+        >
+          ${isActive ? "⭐ 育成中" : "メインに設定"}
+        </button>
+      </div>
       <h4>${dino.name} <small>Lv.${dino.level}</small></h4>
       ${renderDinoAvatar(dino.speciesId, {
         color: dino.color,
@@ -537,7 +567,7 @@ function createParentSlotHtml(dino, roleLabel, roleClass) {
   `;
 }
 
-export function renderBreedingStage(game, selectedMale, selectedFemale) {
+export function renderBreedingStage(game, selectedMale, selectedFemale, handlers) {
   const parentInfo = document.getElementById("parentInfo");
   const breedBtn = document.getElementById("breedBtn");
   const breed10Btn = document.getElementById("breed10Btn");
@@ -574,7 +604,7 @@ export function renderBreedingStage(game, selectedMale, selectedFemale) {
     const ids = [male.speciesId, female.speciesId].sort();
     const special = SPECIAL_BREEDS.find(b => {
       const pIds = [...b.parents].sort();
-      return pIds === ids && pIds === ids;
+      return pIds[0] === ids[0] && pIds[1] === ids[1];
     });
 
     const isCapped = (lvInfo.inheritedBonus + lvInfo.trainBonus) > lvInfo.maxAllowedBonus;
@@ -603,12 +633,16 @@ export function renderBreedingStage(game, selectedMale, selectedFemale) {
       💎 生命の結晶：所持 <strong>${crystals}</strong> 個（1回の交配に <strong>${requiredCrystals}</strong> 個消費）
     </div>
     <div class="breeding-slots">
-      ${createParentSlotHtml(male, "♂️ オス親", "slot-male")}
+      ${createParentSlotHtml(male, "♂️ オス親", "slot-male", male?.uid === game.activeDinoId)}
       <div class="breed-plus">＋</div>
-      ${createParentSlotHtml(female, "♀️ メス親", "slot-female")}
+      ${createParentSlotHtml(female, "♀️ メス親", "slot-female", female?.uid === game.activeDinoId)}
     </div>
     ${previewHtml}
   `;
+
+  parentInfo.querySelectorAll(".btn-slot-active").forEach(btn => {
+    btn.onclick = () => handlers?.onSetActive(btn.dataset.id);
+  });
 }
 
 export function updateBreedBadge(game) {
