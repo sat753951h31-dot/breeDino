@@ -200,14 +200,10 @@ export function renderActiveDino(game, handlers) {
     game.partnerDinoId = null;
   }
 
-  const partnerOptionsHtml = [
-    `<option value="">なし（候補: ${partnerCandidates.length}体）</option>`,
-    ...partnerCandidates.map(d => {
-      const sel = d.uid === game.partnerDinoId ? "selected" : "";
-      const sexMark = d.sex === "male" ? "♂️" : "♀️";
-      return `<option value="${d.uid}" ${sel}>${sexMark}${d.name} (Lv.${d.level}/${d.maxLevel ?? 20})</option>`;
-    })
-  ].join("");
+  const currentPartner = partnerCandidates.find(d => d.uid === game.partnerDinoId) ?? null;
+  const partnerStatusText = currentPartner
+    ? `${currentPartner.sex === "male" ? "♂️" : "♀️"}${currentPartner.name} (Lv.${currentPartner.level})`
+    : `未設定（候補: ${partnerCandidates.length}体）`;
 
   // 差分更新（連打ズーム防止）
   if (el.dataset.renderedUid === activeDino.uid && el.querySelector(".bond-ev-panel")) {
@@ -266,13 +262,20 @@ export function renderActiveDino(game, handlers) {
       });
     });
 
-    const partnerSel = document.getElementById("partnerSelect");
-    if (partnerSel && !isSelectInteracting("partnerSelect")) {
-      partnerSel.innerHTML = partnerOptionsHtml;
-      partnerSel.onchange = (e) => {
-        e.target.blur();
-        handlers.onSetPartner(e.target.value || null);
-      };
+    const partnerRow = el.querySelector(".partner-bond-row");
+    if (partnerRow) {
+      partnerRow.className = `partner-bond-row ${currentPartner ? "is-paired" : ""}`;
+      const labelEl = partnerRow.querySelector(".partner-bond-label");
+      if (labelEl) {
+        labelEl.innerHTML = `💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}：`;
+      }
+      const nameEl = partnerRow.querySelector(".partner-bond-name");
+      if (nameEl) nameEl.textContent = partnerStatusText;
+
+      const openBtn = document.getElementById("openPartnerModalBtn");
+      if (openBtn) {
+        openBtn.textContent = currentPartner ? "変更" : "設定";
+      }
     }
 
     return;
@@ -334,9 +337,14 @@ export function renderActiveDino(game, handlers) {
     </div>
 
     ${isPartnerUnlocked ? `
-      <div class="partner-bond-row ${game.partnerDinoId ? "is-paired" : ""}">
-        <span class="partner-bond-label">💕 つがい${game.partnerDinoId ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}</span>
-        <select id="partnerSelect" class="partner-select">${partnerOptionsHtml}</select>
+      <div class="partner-bond-row ${currentPartner ? "is-paired" : ""}">
+        <div class="partner-bond-info">
+          <span class="partner-bond-label">💕 つがい${currentPartner ? ` <strong>(+${partnerBonusPercent}%)</strong>` : ""}：</span>
+          <span class="partner-bond-name">${partnerStatusText}</span>
+        </div>
+        <button type="button" id="openPartnerModalBtn" class="btn-partner-open js-open-partner">
+          ${currentPartner ? "変更" : "設定"}
+        </button>
       </div>
     ` : ""}
 
@@ -373,12 +381,9 @@ export function renderActiveDino(game, handlers) {
   const resetEvBtn = document.getElementById("resetEvBtn");
   if (resetEvBtn) resetEvBtn.onclick = handlers.onResetEv;
 
-  const partnerSelectEl = document.getElementById("partnerSelect");
-  if (partnerSelectEl) {
-    partnerSelectEl.onchange = (e) => {
-      e.target.blur();
-      handlers.onSetPartner(e.target.value || null);
-    };
+  const openPartnerBtn = document.getElementById("openPartnerModalBtn");
+  if (openPartnerBtn) {
+    openPartnerBtn.onclick = handlers.onOpenPartnerModal;
   }
 
   el.querySelectorAll(".btn-ev-step").forEach(btn => {

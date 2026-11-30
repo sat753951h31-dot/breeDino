@@ -2,6 +2,7 @@ import { TIPS_DATA } from "../data/tips.js";
 import { SPECIAL_BREEDS } from "../data/specialBreeding.js";
 import { DEX_SPECIES } from "../data/dexSpecies.js";
 import * as traitModule from "../data/traits.js";
+import { getSizeLabel, getColorLabel, getRarityLabel, getSexLabel } from "./labels.js";
 
 // モーダル制御の一括初期化
 export function initModals({
@@ -9,7 +10,10 @@ export function initModals({
   saveGame,
   getDefaultSpeciesName,
   findBestParentsForSpecies,
-  onApplyReverseParents
+  onApplyReverseParents,
+  getSortBy,
+  getBusyExpeditionDinoIds,
+  onSetPartner
 }) {
   // =========================================
   // 1. 早見表・Tips共通モーダル（#guideModal）
@@ -150,6 +154,102 @@ export function initModals({
       btn.onclick = () => {
         const success = onApplyReverseParents(btn.dataset.speciesId);
         if (success) closeGuideModal();
+      };
+    });
+  });
+
+  // 💕 つがい（パートナー）設定ボタン（動的描画対応）
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".js-open-partner");
+    if (!btn) return;
+
+    const loop = game.worldLoop ?? 1;
+    if (loop < 5) return;
+
+    const activeDino = game.dinos.find(d => d.uid === game.activeDinoId);
+    if (!activeDino) return;
+
+    const busyIds = getBusyExpeditionDinoIds ? getBusyExpeditionDinoIds() : new Set();
+    const rarityRank = { white: 1, blue: 2, purple: 3, rainbow: 4 };
+    const getMaxLv = (d) => d.maxLevel ?? (20 + (d.generation ?? 0) * 5);
+    const getTotalIv = (d) => (d.atkIv ?? 0) + (d.hpIv ?? 0) + (d.spdIv ?? 0);
+
+    let candidates = game.dinos.filter(d =>
+      d.uid !== activeDino.uid &&
+      !busyIds.has(d.uid) &&
+      d.speciesId === activeDino.speciesId &&
+      (d.generation ?? 0) === (activeDino.generation ?? 0) &&
+      d.sex !== activeDino.sex
+    );
+
+    const sortBy = getSortBy ? getSortBy() : "iv";
+    if (sortBy === "newest") {
+      candidates = [...candidates].reverse();
+    } else if (sortBy === "level") {
+      candidates.sort((a, b) => (b.level - a.level) || (getTotalIv(b) - getTotalIv(a)));
+    } else if (sortBy === "maxLevel") {
+      candidates.sort((a, b) => (getMaxLv(b) - getMaxLv(a)) || (getTotalIv(b) - getTotalIv(a)));
+    } else if (sortBy === "rarity") {
+      candidates.sort((a, b) => ((rarityRank[b.rarityType] ?? 1) - (rarityRank[a.rarityType] ?? 1)) || (getTotalIv(b) - getTotalIv(a)));
+    } else {
+      candidates.sort((a, b) => (getTotalIv(b) - getTotalIv(a)) || (getMaxLv(b) - getMaxLv(a)) || (b.level - a.level));
+    }
+
+    const bonusPercent = Math.floor(loop / 5) * 10;
+    const targetSexLabel = activeDino.sex === "male" ? "♀️ メス" : "♂️ オス";
+    const getTraitData = traitModule.getTraitData;
+
+    const cardsHtml = candidates.length === 0
+      ? `<p class="empty-msg">現在同行できる同種・同世代の${targetSexLabel}が待機メンバーにいません。</p>`
+      : candidates.map(d => {
+          const isCurrent = d.uid === game.partnerDinoId;
+          const trait = getTraitData(d.trait);
+          const totalIv = getTotalIv(d);
+          const maxLv = getMaxLv(d);
+
+          return `
+            <div class="guide-item ${isCurrent ? "is-discovered" : ""}">
+              <div class="partner-modal-top">
+                <div>
+                  <span class="badge-gen">F${d.generation ?? 0}</span>
+                  <span class="badge-rarity">${getRarityLabel(d.rarityType)}</span>
+                  <span class="badge-trait">${trait.icon} ${trait.name}</span>
+                  ${d.mutant ? `<span class="badge-mutant">🧬 MUTANT</span>` : ""}
+                  ${d.locked ? `<span>🔒</span>` : ""}
+                </div>
+                <strong>Lv.${d.level}<small>/${maxLv}</small></strong>
+              </div>
+              <div class="partner-modal-name">
+                <strong>${d.name}</strong>（${getSexLabel(d.sex)} / 📏${getSizeLabel(d.size)} / 🎨${getColorLabel(d.color)}）
+              </div>
+              <div class="partner-modal-iv">
+                個体値（計 <strong>${totalIv}</strong>）：ATK <strong>${d.atkIv}</strong> / HP <strong>${d.hpIv}</strong> / SPD <strong>${d.spdIv}</strong>
+              </div>
+              <div class="partner-modal-actions">
+                ${isCurrent
+                  ? `<button type="button" class="btn-partner-unset" data-id="">解除する</button>
+                     <span class="partner-current-tag">✅ 現在同行中</span>`
+                  : `<button type="button" class="btn-partner-pick" data-id="${d.uid}">💕 この恐竜をつがいにする</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join("");
+
+    const listHtml = `
+      <p class="guide-modal-sub">
+        対象：<strong>${activeDino.name}（F${activeDino.generation ?? 0}）</strong> と交配可能な <strong>${targetSexLabel}</strong>（候補 ${candidates.length}体）<br>
+        設定すると探索・ボス戦で <strong>与ダメージ +${bonusPercent}%</strong> ＆ <strong>獲得EXPを100%共有</strong>します。
+      </p>
+      ${cardsHtml}
+    `;
+
+    openGuideModal(`💕 つがい（パートナー）設定`, listHtml);
+
+    guideModalBody?.querySelectorAll(".btn-partner-pick, .btn-partner-unset").forEach(pickBtn => {
+      pickBtn.onclick = () => {
+        onSetPartner?.(pickBtn.dataset.id || null);
+        closeGuideModal();
       };
     });
   });
