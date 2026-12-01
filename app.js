@@ -581,7 +581,10 @@ initModals({
   saveGame,
   getDefaultSpeciesName,
   findBestParentsForSpecies: breedActions.findBestParentsForSpecies,
-  onApplyReverseParents: breedActions.selectBestParentsForSpecies
+  onApplyReverseParents: breedActions.selectBestParentsForSpecies,
+  getSortBy: () => sortBy,
+  getBusyExpeditionDinoIds: expeditionActions.getBusyExpeditionDinoIds,
+  onSetPartner: dinoActions.handleSetPartner
 });
 
 update();
