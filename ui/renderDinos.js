@@ -489,17 +489,29 @@ export function renderWildEggs(game, handlers) {
     return;
   }
 
+  const AREA_SHORT_NAMES = {
+    1: "🌿草原",
+    2: "🌲密林",
+    3: "🌋火山",
+    4: "🌫️魔境",
+    5: "👑聖域",
+    6: "🌊深海"
+  };
+
   game.wildEggs.forEach(egg => {
     const remain = Math.max(0, Math.ceil(((egg.hatchAt ?? 0) - now) / 1000));
     const rarity = egg.rarity ?? "white";
     const isReady = remain <= 0;
+    const areaTag = egg.areaLevel && AREA_SHORT_NAMES[egg.areaLevel]
+      ? `（${AREA_SHORT_NAMES[egg.areaLevel]}）`
+      : "";
 
     const div = document.createElement("div");
     div.className = `egg-card rarity-${rarity} ${isReady ? "is-ready" : ""}`;
 
     div.innerHTML = `
       <div class="egg-card-top">
-        <span class="egg-type-tag wild">🌿 野生卵</span>
+        <span class="egg-type-tag wild">🌿 野生卵${areaTag}</span>
         <span>${getEggRarityLabel(rarity)}</span>
       </div>
       <div class="egg-visual-small">${isReady ? "🐣" : "🥚"}</div>

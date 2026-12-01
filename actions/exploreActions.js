@@ -187,7 +187,7 @@ export function createExploreActions(ctx) {
         const reward = area.firstClearReward;
         if (reward) {
           if (reward.egg) {
-            game.wildEggs.push(createWildEgg(reward.egg.size, reward.egg.rarity, currentHatchMult()));
+            game.wildEggs.push(createWildEgg(reward.egg.size, reward.egg.rarity, currentHatchMult(), areaLevel, true));
           }
           if (reward.foods) {
             for (const [type, amount] of Object.entries(reward.foods)) {
@@ -213,7 +213,7 @@ export function createExploreActions(ctx) {
       const totalEggChance = area.eggChance + dropBonus + typePassive.eggTreasureDropBonus;
       if (Math.random() < totalEggChance) {
         const egg = rollAreaEgg(area.eggMinRarity);
-        game.wildEggs.push(createWildEgg(egg.size, egg.rarity, currentHatchMult()));
+        game.wildEggs.push(createWildEgg(egg.size, egg.rarity, currentHatchMult(), areaLevel));
         addLog(`🥚 卵を持ち帰った！（${getEggRarityLabel(egg.rarity)} / ${getSizeLabel(egg.size)}）`);
       }
 
@@ -469,7 +469,7 @@ export function createExploreActions(ctx) {
       const r = boss.firstReward;
 
       if (r.egg) {
-        game.wildEggs.push(createWildEgg(r.egg.size, r.egg.rarity, currentHatchMult()));
+        game.wildEggs.push(createWildEgg(r.egg.size, r.egg.rarity, currentHatchMult(), areaLevel, true));
       }
       game.items.breedCrystal = (game.items.breedCrystal ?? 0) + r.crystals;
       game.stats.crystalsEarned = (game.stats.crystalsEarned ?? 0) + r.crystals;
