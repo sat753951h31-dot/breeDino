@@ -1,0 +1,45 @@
+/* バトルステージ 2.5D演出 */
+.battle-stage{height:168px;border-radius:14px}
+.battle-stage.area-bg-1{background:linear-gradient(180deg,#8fd4f7 0%,#cdeffd 55%,#eaf9ff 100%)}
+.battle-stage.area-bg-2{background:linear-gradient(180deg,#9fd8a8 0%,#cdeecf 55%,#eefbe9 100%)}
+.battle-stage.area-bg-3{background:linear-gradient(180deg,#ffb08a 0%,#ffd2b0 55%,#fff0dd 100%)}
+.battle-stage.area-bg-4{background:linear-gradient(180deg,#3d3a55 0%,#5a5578 55%,#7d76a0 100%)}
+.battle-stage.area-bg-5{background:linear-gradient(180deg,#fff3c4 0%,#fff8dd 55%,#ffffff 100%)}
+.battle-stage.area-bg-6{background:linear-gradient(180deg,#063a5e 0%,#0a527a 55%,#0e6b8f 100%)}
+.battle-stage.area-bg-1 .stage-ground{background-color:#5da854}
+.battle-stage.area-bg-2 .stage-ground{background-color:#2e7d32}
+.battle-stage.area-bg-3 .stage-ground{background-color:#6d4c41}
+.battle-stage.area-bg-4 .stage-ground{background-color:#546e7a}
+.battle-stage.area-bg-5 .stage-ground{background-color:#7b1fa2}
+.battle-stage.area-bg-6 .stage-ground{background-color:#006978}
+.battle-stage.is-walking .stage-ground{animation:none}
+.battle-stage .stage-ground{height:34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 26px,rgba(0,0,0,.05) 26px 52px),linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.30))}
+.battle-stage .stage-cloud{position:absolute;width:74px;height:20px;border-radius:999px;background:rgba(255,255,255,.75)}
+.battle-stage .stage-cloud.c1{top:16px;left:12%}
+.battle-stage .stage-cloud.c2{top:36px;left:58%;transform:scale(.7);opacity:.8}
+.battle-stage .stage-namechip{position:absolute;top:38px;z-index:5;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.battle-stage .stage-namechip.is-player{left:12%}
+.battle-stage .stage-namechip.is-enemy{right:12%}
+.battle-stage .stage-slash{position:absolute;top:44px;width:74px;height:74px;z-index:7;pointer-events:none;opacity:0}
+.battle-stage .stage-slash.show{opacity:1;animation:stage-slash-pop .32s ease-out forwards}
+.battle-stage .stage-slash::before,.battle-stage .stage-slash::after{content:"";position:absolute;left:50%;top:0;width:5px;height:100%;border-radius:999px;background:linear-gradient(180deg,transparent,#fff,#ffe14d,transparent);box-shadow:0 0 12px rgba(255,225,77,.9)}
+.battle-stage .stage-slash::before{transform:translateX(-50%) rotate(38deg)}
+.battle-stage .stage-slash::after{transform:translateX(-50%) rotate(-38deg)}
+@keyframes stage-slash-pop{0%{transform:scale(.4) rotate(-14deg);opacity:0}35%{opacity:1}100%{transform:scale(1.25) rotate(10deg);opacity:0}}
+.battle-stage .stage-particle{position:absolute;width:7px;height:7px;border-radius:50%;z-index:7;pointer-events:none;animation:stage-particle-fly .55s ease-out forwards}
+@keyframes stage-particle-fly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.battle-stage .stage-vignette{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%,transparent 74%,rgba(0,0,0,.28));pointer-events:none;z-index:2}
+.battle-stage .stage-layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.battle-stage .stage-sun{position:absolute;top:10px;right:26px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fffbe8,#f3df8e);box-shadow:0 0 24px 8px rgba(255,246,190,.55)}
+.battle-stage .stage-mtn{position:absolute;bottom:34px;left:-12%;width:124%;height:74px;background:linear-gradient(180deg,rgba(74,95,138,.75),rgba(51,65,94,.85));clip-path:polygon(0 100%,12% 45%,24% 78%,38% 30%,52% 72%,66% 38%,80% 75%,92% 48%,100% 100%)}
+.battle-stage .stage-mtn-near{bottom:26px;background:linear-gradient(180deg,rgba(47,74,52,.8),rgba(30,51,34,.9));clip-path:polygon(0 100%,16% 55%,30% 84%,46% 42%,62% 80%,78% 50%,100% 88%,100% 100%)}
+.battle-stage .stage-skyfx{position:absolute;inset:0;pointer-events:none;z-index:1}
+.battle-stage .stage-skyfx svg{width:100%;height:100%;display:block}
+.battle-stage .stage-scene{position:absolute;bottom:24px;left:0;width:100%;height:92px;pointer-events:none}
+.battle-stage .stage-scene svg{width:100%;height:100%;display:block}
+.battle-stage .stage-fog{position:absolute;bottom:8px;left:-20%;width:140%;height:38px;background:radial-gradient(ellipse,rgba(255,255,255,.30),transparent 70%);}
+.battle-stage .stage-actor{bottom:14px;width:104px;z-index:4}
+.battle-stage .stage-actor .dino-avatar-box{overflow:visible;height:auto}
+.battle-stage .stage-actor .dino-svg{width:96px;height:67px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.battle-stage .stage-banner{z-index:6}
+.battle-stage .stage-damage{z-index:7}

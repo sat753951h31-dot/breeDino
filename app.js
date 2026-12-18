@@ -13,6 +13,8 @@ import { initModals } from "./ui/modals.js";
 
 import { createExploreActions } from "./actions/exploreActions.js";
 import { createDinoActions } from "./actions/dinoActions.js";
+import { createReleaseActions } from "./actions/releaseActions.js";
+import { createItemActions } from "./actions/itemActions.js";
 import { createBreedActions } from "./actions/breedActions.js";
 import { createExpeditionActions } from "./actions/expeditionActions.js";
 import { createFacilityActions } from "./actions/facilityActions.js";
@@ -260,7 +262,11 @@ const ctx = {
 
 expeditionActions = createExpeditionActions(ctx);
 const exploreActions = createExploreActions(ctx);
-const dinoActions = createDinoActions(ctx);
+const dinoActions = {
+  ...createDinoActions(ctx),
+  ...createReleaseActions(ctx),
+  ...createItemActions(ctx)
+};
 const breedActions = createBreedActions(ctx);
 const facilityActions = createFacilityActions(ctx);
 

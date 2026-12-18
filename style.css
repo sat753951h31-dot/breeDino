@@ -2,3 +2,6 @@
 @import "./styles/explore.css";
 @import "./styles/dinos.css";
 @import "./styles/tabs.css";
+@import "./styles/battle-stage.css";
+@import "./styles/boss-battle.css";
+@import "./styles/gacha-modal.css";
