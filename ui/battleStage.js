@@ -11,11 +11,10 @@ function injectStyle() {
   style.textContent = `
 .battle-stage{height:168px;border-radius:14px}
 .battle-stage.is-walking .stage-ground{animation:none}
-.battle-stage .stage-cloud{position:absolute;width:74px;height:20px;border-radius:999px;background:rgba(255,255,255,.75);filter:blur(1px)}
-.battle-stage .stage-cloud::before{content:"";position:absolute;left:14px;top:-10px;width:34px;height:24px;border-radius:50%;background:rgba(255,255,255,.75)}
+.battle-stage .stage-cloud{position:absolute;width:74px;height:20px;border-radius:999px;background:rgba(255,255,255,.75)}
 .battle-stage .stage-cloud.c1{top:16px;left:12%}
 .battle-stage .stage-cloud.c2{top:36px;left:58%;transform:scale(.7);opacity:.8}
-.battle-stage .stage-namechip{position:absolute;bottom:96px;z-index:5;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.battle-stage .stage-namechip{position:absolute;top:38px;z-index:5;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .battle-stage .stage-namechip.is-player{left:12%}
 .battle-stage .stage-namechip.is-enemy{right:12%}
 .battle-stage .stage-slash{position:absolute;top:44px;width:74px;height:74px;z-index:7;pointer-events:none;opacity:0}
