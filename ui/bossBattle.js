@@ -69,6 +69,7 @@ style.textContent = `
 .bb-bhpnum{position:absolute;top:74px;right:14px;color:#fff;font-weight:800;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.9);z-index:4}
 .bb-warn{position:absolute;top:84px;left:0;right:0;text-align:center;color:#ffe14d;font-weight:900;font-size:18px;text-shadow:0 2px 0 #b3001b,0 0 18px rgba(255,60,60,.85);opacity:0;transition:opacity.25s;z-index:4}
 .bb-warn.on{opacity:1;animation:bb-blink.5s steps(2) infinite}
+.bb-warn small{display:block;margin-top:2px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 @keyframes bb-blink{50%{opacity:.35}}
 .bb-dmg{position:absolute;font-weight:900;font-size:38px;color:#fff;-webkit-text-stroke:2px #d63c00;text-shadow:0 3px 0 rgba(0,0,0,.35);animation:bb-pop.85s ease-out forwards;pointer-events:none;z-index:6}
 .bb-dmg.crit{font-size:50px;color:#ffe14d;-webkit-text-stroke:2px #b3001b}
@@ -84,11 +85,12 @@ style.textContent = `
 .bb-cutin .band{width:100%;padding:16px;background:linear-gradient(90deg,transparent,#7b1fd6 16%,#c44dff 84%,transparent);color:#fff;font-weight:900;font-size:25px;text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.4);animation:bb-slide.5s cubic-bezier(.16,1.2,.3,1)}
 @keyframes bb-slide{from{transform:translateX(-110%) skewX(-12deg)}to{transform:translateX(0) skewX(-12deg)}}
 .bb-panel{padding:12px;flex:none;display:flex;flex-direction:column;position:relative;z-index:10;background:#17142b}
-.bb-prow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
-.bb-pname{max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bb-phpnum{font-size:14px;font-weight:900;white-space:nowrap}
-.bb-pbar{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
-.bb-pbar i{display:block;height:100%;background:linear-gradient(90deg,#37e05a,#a6f750);transition:width.5s}
+.bb-prow{display:flex;flex-direction:column;gap:4px}
+.bb-pname{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-pname small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.bb-phpnum{align-self:flex-end;font-size:12px;font-weight:800;white-space:nowrap}
+.bb-pbar{height:14px;border:2px solid rgba(0,0,0,.55);border-radius:999px;background:rgba(0,0,0,.45);overflow:hidden}
+.bb-pbar i{display:block;height:100%;background:linear-gradient(90deg,#37e05a,#a6f750);transition:width.55s cubic-bezier(.2,.9,.3,1)}
 .bb-pbar.low i{background:linear-gradient(90deg,#ff5a3c,#ffb03a)}
 .bb-gauge{height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin:8px 0}
 .bb-gauge i{display:block;height:100%;background:linear-gradient(90deg,#c44dff,#ff5ad2);transition:width.4s}
@@ -198,7 +200,7 @@ overlay.innerHTML = `
 <div class="bb-vignette"></div>
 <div class="bb-bossname"></div>
 <div class="bb-bbar"><i></i></div><div class="bb-bhpnum"></div>
-<div class="bb-warn">⚠️ 力を溜めている…！</div>
+<div class="bb-warn">⚠️ 力を溜めている…！<small>大ダメージを与えるとブレイクできる！</small></div>
 <canvas class="bb-fx" width="360" height="430"></canvas>
 <div class="bb-flash"></div>
 <div class="bb-cutin"><div class="band"></div></div>
@@ -238,7 +240,7 @@ const stage = $(".bb-stage");
 const bossImg = $(".bb-bossimg");
 bossImg.src = BOSS_IMAGES[boss.id]?? "";
 $(".bb-bossname").innerHTML = `${boss.name}<small>BOSS Lv.${boss.huntLevel}</small>`;
-$(".bb-pname").textContent = `${player.name} Lv.${player.level}`;
+$(".bb-pname").innerHTML = `${player.name}<small>Lv.${player.level}</small>`;
 $(".bb-skill").textContent = `${skills.skillIcon} ${skills.skill}`;
 $(".bb-ult").textContent = `💜 必殺技：${skills.ult}`;
 $(".bb-cutin .band").textContent = `必殺！${skills.ult}！`;

@@ -207,7 +207,6 @@ export async function playExploreSequence(activeDino, areaLevel, battleRecords) 
       mutant: rec.isBoss,
       compact: true
     });
-    setNameChip(stage, "is-enemy", rec.enemy.name);
     await wait(350);
 
     // プレイヤーの攻撃突進
