@@ -129,7 +129,7 @@ export function renderDinoAvatar(speciesId, options = {}) {
   ].filter(Boolean).join(" ");
 
   return `
-    <div class="${classes}">
+    <div class="${classes}" style="overflow:visible">
       <svg class="dino-svg" style="overflow:visible" viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
