@@ -4,6 +4,7 @@ import { SPECIAL_BREEDS } from "../data/specialBreeding.js";
 import { getRarityLabel } from "../ui/labels.js";
 import * as traitModule from "../data/traits.js";
 import { FACILITIES, MAX_FACILITY_LEVEL, CRAFT_RECIPES, getMonumentUpgradeCost } from "../data/facilities.js";
+import { playGachaReveal } from "../ui/gachaModal.js";
 
 const { getTraitData } = traitModule;
 
@@ -276,6 +277,12 @@ export function createFacilityActions(ctx) {
       return;
     }
 
+    const ok = confirm(
+      `${isPremium ? "👑 高級ガチャ" : "🥚 卵ガチャ"}を${times === 1 ? "" : ` ${times}連`}回しますか？\n` +
+      `消費：💎 生命の結晶 ×${cost}個（所持: ${ownedCrystals}個）`
+    );
+    if (!ok) return;
+
     game.items.breedCrystal -= cost;
     game.stats.gachaRolls = (game.stats.gachaRolls ?? 0) + times;
 
@@ -307,6 +314,8 @@ export function createFacilityActions(ctx) {
     }
 
     update();
+    // 孵化演出モーダル（結果はすでに確定・保存済み）
+    void playGachaReveal(results, { isPremium });
   }
 
   return {
