@@ -130,7 +130,7 @@ export function renderDinoAvatar(speciesId, options = {}) {
 
   return `
     <div class="${classes}">
-      <svg class="dino-svg" viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
+      <svg class="dino-svg" style="overflow:visible" viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="${shade(base, 1.35)}" />

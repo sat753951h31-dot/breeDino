@@ -32,7 +32,7 @@ function injectStyle() {
 .battle-stage .stage-mtn-near{bottom:26px;background:linear-gradient(180deg,rgba(47,74,52,.8),rgba(30,51,34,.9));clip-path:polygon(0 100%,16% 55%,30% 84%,46% 42%,62% 80%,78% 50%,100% 88%,100% 100%)}
 .battle-stage .stage-fog{position:absolute;bottom:8px;left:-20%;width:140%;height:38px;background:radial-gradient(ellipse,rgba(255,255,255,.30),transparent 70%);}
 .battle-stage .stage-actor{bottom:14px;width:104px;z-index:4}
-.battle-stage .stage-actor .dino-svg{width:96px;height:67px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
+.battle-stage .stage-actor .dino-svg{width:96px;height:67px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
 .battle-stage .stage-banner{z-index:6}
 .battle-stage .stage-damage{z-index:7}
 `;
