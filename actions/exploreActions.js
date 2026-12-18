@@ -8,6 +8,7 @@ import { TREASURES, MAX_TREASURE_LEVEL, getTreasureDesc } from "../data/treasure
 import { getTraitData } from "../data/traits.js";
 import { AREA_BOSSES } from "../data/bosses.js";
 import { playExploreSequence } from "../ui/battleStage.js";
+import { playBossBattle } from "../ui/bossBattle.js";
 import { getFacilityBonuses } from "../data/facilities.js";
 import { getDinoType, getTypePassive } from "../data/types.js";
 
@@ -407,9 +408,18 @@ export function createExploreActions(ctx) {
     const hasValidPartner = loop >= 5 && game.partnerDinoId && game.dinos.some(d => d.uid === game.partnerDinoId);
     const partnerBonusRate = hasValidPartner ? Math.floor(loop / 5) * 0.10 : 0;
 
-    const result = battle(activeDino, stats, bossEnemy, wasCriticalAtStart, addLog, Boolean(area.isSea), partnerBonusRate);
-
-    await playExploreSequence(activeDino, areaLevel, [{ enemy: bossEnemy, win: result.win, isBoss: true }]);
+    // ボス戦はコマンド選択式モーダルで進行する（フィールド戦闘は従来のオート戦闘）
+    const result = await playBossBattle({
+      game,
+      player: activeDino,
+      playerStats: stats,
+      boss: bossEnemy,
+      isSeaArea: Boolean(area.isSea),
+      partnerBonusRate,
+      isCritical: wasCriticalAtStart,
+      addLog
+    });
+    activeDino.currentHp = result.playerHp;
 
     if (!result.win) {
       if (wasCriticalAtStart) {
