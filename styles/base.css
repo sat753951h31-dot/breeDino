@@ -668,3 +668,57 @@ button {
     font-size: 16px !important;
   }
 }
+
+/* =========================================
+   FF6風ドット絵（種別55枚。一覧・詳細・ガチャ共通）
+   色違い・未発見・敵は画像を増やさずCSS filterで表現する
+========================================= */
+.dino-pixel-img {
+  display: block;
+  max-width: 118px;
+  max-height: 78px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: var(--pixel-filter, drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18)));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dino-avatar-box.is-compact .dino-pixel-img {
+  max-width: 96px;
+  max-height: 58px;
+}
+
+/* 体格はSVGのscaleに相当する分を最大高さで付ける */
+.dino-avatar-box.size-small .dino-pixel-img  { max-height: 62px; }
+.dino-avatar-box.size-large .dino-pixel-img  { max-height: 86px; }
+.dino-avatar-box.size-giant .dino-pixel-img  { max-height: 94px; }
+.dino-avatar-box.is-compact.size-small .dino-pixel-img { max-height: 48px; }
+.dino-avatar-box.is-compact.size-large .dino-pixel-img { max-height: 64px; }
+.dino-avatar-box.is-compact.size-giant .dino-pixel-img { max-height: 70px; }
+
+/* 色違い（青/金）は色相を寄せる。虹は既存のrainbow-hueアニメーションを使う */
+.dino-avatar-box.color-blue {
+  --pixel-filter: hue-rotate(150deg) saturate(1.6) brightness(1.05) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18));
+}
+.dino-avatar-box.color-gold {
+  --pixel-filter: sepia(0.75) saturate(2.2) hue-rotate(-12deg) brightness(1.08) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18));
+}
+.dino-avatar-box.color-rainbow .dino-pixel-img {
+  animation: rainbow-hue 3s linear infinite;
+}
+
+/* 未発見は黒シルエット、敵は少し暗く（従来SVGの色分け意図を維持） */
+.dino-avatar-box.is-silhouette {
+  --pixel-filter: brightness(0) opacity(0.35);
+}
+.dino-avatar-box.is-enemy-wild {
+  --pixel-filter: brightness(0.85) saturate(1.1) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.18));
+}
+
+/* ミュータントのオーラはドット絵にも付ける（🧬バッジは従来どおり） */
+.dino-avatar-box.is-mutant-aura .dino-pixel-img {
+  animation: mutantAuraPulse 2.2s infinite ease-in-out;
+}

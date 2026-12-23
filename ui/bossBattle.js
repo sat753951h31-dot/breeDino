@@ -12,12 +12,12 @@ import { getActiveFacility} from "../systems/stats.js";
 import { DINO_SPECIES} from "../data/dinos.js";
 
 const BOSS_IMAGES = {
-boss_1: new URL("../assets/boss_1.webp", import.meta.url).href,
-boss_2: new URL("../assets/boss_2.webp", import.meta.url).href,
-boss_3: new URL("../assets/boss_3.webp", import.meta.url).href,
-boss_4: new URL("../assets/boss_4.webp", import.meta.url).href,
-boss_5: new URL("../assets/boss_5.webp", import.meta.url).href,
-boss_6: new URL("../assets/boss_6.webp", import.meta.url).href
+boss_1: new URL("../assets/pixel_boss_1.webp", import.meta.url).href,
+boss_2: new URL("../assets/pixel_boss_2.webp", import.meta.url).href,
+boss_3: new URL("../assets/pixel_boss_3.webp", import.meta.url).href,
+boss_4: new URL("../assets/pixel_boss_4.webp", import.meta.url).href,
+boss_5: new URL("../assets/pixel_boss_5.webp", import.meta.url).href,
+boss_6: new URL("../assets/pixel_boss_6.webp", import.meta.url).href
 };
 
 // タイプ別スキル／必殺技（全種族共通）

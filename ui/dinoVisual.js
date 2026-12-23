@@ -87,10 +87,46 @@ function shade(hex, f) {
   return `rgb(${r},${g},${b})`;
 }
 
+// Viteのglobで assets/pixel_*.webp をまとめて読む（1枚ずつimportを書かずに済む）
+// ファイル名 pixel_<id>.webp の <id> 部分で引ける表に変換する
+const PIXEL_FILES = import.meta.glob("../assets/pixel_*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default"
+});
+const PIXEL_BY_ID = {};
+for (const [path, url] of Object.entries(PIXEL_FILES)) {
+  const match = path.match(/pixel_(.+)\.webp$/);
+  if (match) PIXEL_BY_ID[match[1]] = url;
+}
+// アーキタイプ別画像（特殊配合・ボス等、55種にないIDのフォールバック用）
+// dragonは専用のアーキタイプ画像がないため、種別画像（リヴァイアサン）か従来SVGになる
+const PIXEL_ARCHETYPES = {
+  theropod: PIXEL_BY_ID.theropod,
+  sauropod: PIXEL_BY_ID.sauropod,
+  ceratopsian: PIXEL_BY_ID.ceratopsian,
+  armored: PIXEL_BY_ID.armored,
+  pterosaur: PIXEL_BY_ID.pterosaur
+};
+
+// 55種・特殊配合・ボスのどれかに登録されているIDか（未知IDに勝手に絵を付けないため）
+function isKnownSpeciesId(speciesId = "") {
+  return DINO_SPECIES.some((d) => d.id === speciesId)
+    || SPECIAL_BREEDS.some((b) => b.result.id === speciesId)
+    || AREA_BOSSES.some((b) => b.id === speciesId);
+}
+
+// ドット絵のimgタグを組み立てる（色違い・未発見・敵の見た目はCSS filter側で付ける）
+function pixelImgHtml(src, { mutant = false, isUnknown = false, lazy = false } = {}) {
+  return `
+      <img class="dino-pixel-img" src="${src}" alt="" draggable="false"${lazy ? ' loading="lazy"' : ""} />
+      ${mutant && !isUnknown ? `<span class="avatar-mutant-spark">🧬</span>` : ""}`;
+}
+
 let gradientSeq = 0;
 
 /**
- * 恐竜のビジュアルHTMLを生成する（2.5D: グラデーション＋ハイライト＋種族パーツ）
+ * 恐竜のビジュアルHTMLを生成する（FF6風ドット絵優先、画像がなければ従来SVG）
  * @param {string} speciesId 種族ID
  * @param {object} options { color, size, mutant, isUnknown, isEnemy, compact }
  */
@@ -128,6 +164,16 @@ export function renderDinoAvatar(speciesId, options = {}) {
     mutant && !isUnknown ? "is-mutant-aura" : ""
   ].filter(Boolean).join(" ");
 
+  // ドット絵優先: 種別画像 →（特殊配合等は）アーキタイプ画像 → 従来SVG
+  const pixelSrc = PIXEL_BY_ID[speciesId]
+    ?? (isKnownSpeciesId(speciesId) ? PIXEL_ARCHETYPES[archetype] : undefined);
+  if (pixelSrc) {
+    return `
+    <div class="${classes} dino-pixel-box" style="overflow:visible">${pixelImgHtml(pixelSrc, { mutant, isUnknown, lazy: true })}
+    </div>
+  `;
+  }
+
   return `
     <div class="${classes}" style="overflow:visible">
       <svg class="dino-svg" style="overflow:visible" viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
@@ -145,6 +191,38 @@ export function renderDinoAvatar(speciesId, options = {}) {
         ${isUnknown ? "" : `<circle cx="${ex}" cy="${ey}" r="1.9" fill="#1a1a1a" /><circle cx="${ex + 0.6}" cy="${ey - 0.6}" r="0.7" fill="#ffffff" />`}
       </svg>
       ${mutant && !isUnknown ? `<span class="avatar-mutant-spark">🧬</span>` : ""}
+    </div>
+  `;
+}
+
+/**
+ * バトルステージ用のドット絵HTMLを生成する
+ * 種別画像を優先し、なければアーキタイプ画像、それもなければ従来SVG
+ * （ボス遭遇など55種外の敵でもステージの見た目が崩れないようにするため）
+ * @param {string} speciesId 種族ID
+ * @param {object} options { color, size, mutant, isEnemy, compact }
+ */
+export function renderPixelDinoAvatar(speciesId, options = {}) {
+  const {
+    color = "normal",
+    size = "normal",
+    mutant = false,
+    isEnemy = false,
+    compact = false
+  } = options;
+  const archetype = resolveArchetype(speciesId);
+  const src = PIXEL_BY_ID[speciesId] ?? PIXEL_ARCHETYPES[archetype];
+  if (!src) return renderDinoAvatar(speciesId, options); // 画像がない場合は従来表示
+  const classes = [
+    "dino-avatar-box",
+    "dino-pixel-box",
+    compact ? "is-compact" : "",
+    isEnemy ? "is-enemy-wild" : `color-${color}`,
+    `size-${size}`,
+    mutant ? "is-mutant-aura" : ""
+  ].filter(Boolean).join(" ");
+  return `
+    <div class="${classes}" style="overflow:visible">${pixelImgHtml(src, { mutant })}
     </div>
   `;
 }

@@ -19,7 +19,6 @@
 .battle-stage .stage-cloud.c2{top:36px;left:58%;transform:scale(.7);opacity:.8}
 .battle-stage .stage-namechip{position:absolute;top:38px;z-index:5;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .battle-stage .stage-namechip.is-player{left:12%}
-.battle-stage .stage-namechip.is-enemy{right:12%}
 .battle-stage .stage-slash{position:absolute;top:44px;width:74px;height:74px;z-index:7;pointer-events:none;opacity:0}
 .battle-stage .stage-slash.show{opacity:1;animation:stage-slash-pop .32s ease-out forwards}
 .battle-stage .stage-slash::before,.battle-stage .stage-slash::after{content:"";position:absolute;left:50%;top:0;width:5px;height:100%;border-radius:999px;background:linear-gradient(180deg,transparent,#fff,#ffe14d,transparent);box-shadow:0 0 12px rgba(255,225,77,.9)}
@@ -43,3 +42,8 @@
 .battle-stage .stage-actor .dino-svg{width:96px;height:67px;overflow:visible;filter:drop-shadow(0 8px 6px rgba(0,0,0,.35))}
 .battle-stage .stage-banner{z-index:6}
 .battle-stage .stage-damage{z-index:7}
+/* ドット絵恐竜（種別画像。大きさ・配置は従来のまま） */
+.battle-stage .stage-actor .dino-pixel-img{display:block;margin:0 auto;max-width:96px;max-height:88px;width:auto;height:auto;image-rendering:pixelated;filter:var(--pixel-filter,drop-shadow(0 8px 6px rgba(0,0,0,.35)));transform:scaleX(-1);user-select:none;-webkit-user-drag:none}
+/* 元絵は左向き。味方は反転して右向き、敵は親要素の反転と相殺して左向きのままになる */
+/* 名前チップは味方だけ緑（敵名は上のバナーで表示） */
+.battle-stage .stage-namechip.is-player{background:rgba(27,94,32,.82);border:1.5px solid #69f0ae}

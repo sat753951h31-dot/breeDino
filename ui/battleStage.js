@@ -1,4 +1,4 @@
-import { renderDinoAvatar } from "./dinoVisual.js";
+import { renderPixelDinoAvatar } from "./dinoVisual.js";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -123,7 +123,8 @@ function ensureLayers(stage) {
   const vignette = document.createElement("div");
   vignette.className = "stage-vignette";
   stage.appendChild(vignette);
-  for (const side of ["is-player", "is-enemy"]) {
+
+  for (const side of ["is-player"]) {
     const chip = document.createElement("div");
     chip.className = `stage-namechip ${side}`;
     chip.style.display = "none";
@@ -181,7 +182,6 @@ export function updateIdleStage(activeDino, areaLevel = 1) {
 
   stage.className = `battle-stage area-bg-${areaLevel}`;
   applyTheme(stage, areaLevel);
-  setNameChip(stage, "is-enemy", "");
   enemyEl.innerHTML = "";
   enemyEl.className = "stage-actor is-enemy";
   if (bannerEl) bannerEl.textContent = "🧭 出発準備OK";
@@ -193,7 +193,7 @@ export function updateIdleStage(activeDino, areaLevel = 1) {
 
   playerEl.className = "stage-actor is-player";
   setNameChip(stage, "is-player", activeDino.name);
-  playerEl.innerHTML = renderDinoAvatar(activeDino.speciesId, {
+  playerEl.innerHTML = renderPixelDinoAvatar(activeDino.speciesId, {
     color: activeDino.color,
     size: activeDino.size,
     mutant: activeDino.mutant,
@@ -213,14 +213,13 @@ export async function playExploreSequence(activeDino, areaLevel, battleRecords) 
 
   applyTheme(stage, areaLevel);
   setNameChip(stage, "is-player", activeDino.name);
-  setNameChip(stage, "is-enemy", "");
   stage.dataset.animating = "true";
   stage.className = `battle-stage area-bg-${areaLevel} is-walking`;
   enemyEl.innerHTML = "";
   enemyEl.className = "stage-actor is-enemy";
 
   playerEl.className = "stage-actor is-player anim-walk";
-  playerEl.innerHTML = renderDinoAvatar(activeDino.speciesId, {
+  playerEl.innerHTML = renderPixelDinoAvatar(activeDino.speciesId, {
     color: activeDino.color,
     size: activeDino.size,
     mutant: activeDino.mutant,
@@ -244,7 +243,7 @@ export async function playExploreSequence(activeDino, areaLevel, battleRecords) 
 
     // 敵の登場
     enemyEl.className = "stage-actor is-enemy anim-appear";
-    enemyEl.innerHTML = renderDinoAvatar(rec.enemy.speciesId ?? rec.enemy.id ?? "", {
+    enemyEl.innerHTML = renderPixelDinoAvatar(rec.enemy.speciesId ?? rec.enemy.id ?? "", {
       enemyName: rec.enemy.name ?? "",
       size: rec.isBoss ? "giant" : (rec.enemy.size ?? "normal"),
       isEnemy: true,
@@ -270,7 +269,6 @@ export async function playExploreSequence(activeDino, areaLevel, battleRecords) 
       await wait(450);
       enemyEl.innerHTML = "";
       enemyEl.className = "stage-actor is-enemy";
-      setNameChip(stage, "is-enemy", "");
 
       // 次の連戦がある場合は少し歩く
       if (idx < battleRecords.length - 1) {
