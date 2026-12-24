@@ -2,124 +2,10 @@ import { renderPixelDinoAvatar } from "./dinoVisual.js";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// エリア別の空・山の色味（area-bg-N の背景グラデーションに重ねる）
-const AREA_THEMES = {
-  1: { sun: "radial-gradient(circle,#fffbe8,#f3df8e)", far: "linear-gradient(180deg,rgba(148,190,205,.55),rgba(120,168,185,.7))", near: "linear-gradient(180deg,rgba(96,160,84,.85),rgba(64,122,54,.95))" },
-  2: { sun: "radial-gradient(circle,#f4ffe8,#b9e39a)", far: "linear-gradient(180deg,rgba(90,150,110,.6),rgba(60,120,85,.75))", near: "linear-gradient(180deg,rgba(38,92,52,.9),rgba(24,64,36,.95))" },
-  3: { sun: "radial-gradient(circle,#ffe9c9,#ff9a3c)", far: "linear-gradient(180deg,rgba(190,120,90,.6),rgba(160,90,65,.75))", near: "linear-gradient(180deg,rgba(110,58,44,.9),rgba(70,34,28,.95))" },
-  4: { sun: "radial-gradient(circle,#f3eaff,#b39ddb)", far: "linear-gradient(180deg,rgba(150,145,190,.55),rgba(120,115,165,.7))", near: "linear-gradient(180deg,rgba(74,70,110,.9),rgba(46,44,74,.95))" },
-  5: { sun: "radial-gradient(circle,#ffffff,#ffe082)", far: "linear-gradient(180deg,rgba(190,160,230,.5),rgba(160,130,215,.65))", near: "linear-gradient(180deg,rgba(106,27,154,.75),rgba(49,27,146,.9))" },
-  6: { sun: "radial-gradient(circle,#e0f7ff,#4dd0e1)", far: "linear-gradient(180deg,rgba(110,190,205,.55),rgba(80,160,180,.7))", near: "linear-gradient(180deg,rgba(0,90,110,.9),rgba(0,55,70,.95))" }
-};
-
-function applyTheme(stage, areaLevel) {
-  const theme = AREA_THEMES[areaLevel] ?? AREA_THEMES[1];
-  const sun = stage.querySelector(".stage-sun");
-  if (sun) sun.style.background = theme.sun;
-  const scene = stage.querySelector(".stage-scene");
-  if (scene) scene.innerHTML = sceneSvg(areaLevel);
-  const skyfx = stage.querySelector(".stage-skyfx");
-  if (skyfx) skyfx.innerHTML = skyFxSvg(areaLevel);
-  const showSunClouds = areaLevel !== 4 && areaLevel !== 6;
-  stage.querySelectorAll(".stage-sun,.stage-cloud").forEach((el) => {
-    el.style.display = showSunClouds ? "" : "none";
-  });
-}
-
-const SCENE_COLORS = {
-  1: ["#9fc6d4", "#5f9e54"],
-  2: ["#6fae86", "#27663c"],
-  3: ["#c98a68", "#7a4632"],
-  4: ["#a79cc4", "#5d5680"],
-  5: ["#c4a8e6", "#7e3fb8"],
-  6: ["#6fc3d4", "#0b6e80"]
-};
-
-function sceneSvg(areaLevel) {
-  const [far, near] = SCENE_COLORS[areaLevel] ?? SCENE_COLORS[1];
-  const wrap = (inner) => `<svg viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
-  const tree = (x, y, r, color) => `<g fill="${color}"><rect x="${x - 2}" y="${y}" width="4" height="${92 - y}"/><circle cx="${x}" cy="${y - r * 0.4}" r="${r}"/><circle cx="${x - r * 0.7}" cy="${y}" r="${r * 0.7}"/><circle cx="${x + r * 0.7}" cy="${y}" r="${r * 0.7}"/></g>`;
-  const pine = (x, h, color) => `<path fill="${color}" d="M${x} ${92 - h} L${x + h * 0.32} ${92 - h * 0.45} L${x + h * 0.18} ${92 - h * 0.45} L${x + h * 0.38} 92 L${x - h * 0.38} 92 L${x - h * 0.18} ${92 - h * 0.45} L${x - h * 0.32} ${92 - h * 0.45} Z"/>`;
-  switch (areaLevel) {
-    case 2: // 密林: 木々の森
-      return wrap(`<path fill="${far}" d="M0 92 L0 58 Q60 34 120 52 Q190 30 260 50 Q330 32 400 54 L400 92 Z"/>`
-        + [30, 90, 160, 235, 310, 375].map((x) => tree(x, 62, 17, far)).join("")
-        + [58, 128, 200, 275, 345].map((x) => tree(x, 72, 20, near)).join(""));
-    case 3: // 峡谷と火山
-      return wrap(`<path fill="${far}" d="M0 92 L0 62 L52 62 L66 44 L128 44 L142 62 L210 62 L238 18 L266 62 L330 62 L344 48 L400 48 L400 92 Z"/>`
-        + `<path fill="${near}" d="M0 92 L0 74 L70 74 L86 58 L150 58 L166 74 L252 74 L268 60 L400 60 L400 92 Z"/>`
-        + `<path fill="#ff7a2f" opacity=".85" d="M232 30 L238 18 L244 30 L241 44 L235 44 Z"/>`);
-    case 4: // 神殿の遺跡
-      return wrap(`<path fill="${far}" d="M0 92 L0 70 L400 70 L400 92 Z"/>`
-        + [46, 96, 146, 246, 296, 346].map((x) => `<rect x="${x}" y="34" width="12" height="58" fill="${far}"/>`).join("")
-        + `<path fill="${far}" d="M30 34 L200 12 L370 34 L370 42 L30 42 Z"/>`
-        + [70, 196, 322].map((x) => `<rect x="${x}" y="48" width="14" height="44" fill="${near}"/>`).join("")
-        + `<rect x="56" y="40" width="288" height="9" fill="${near}"/>`);
-    case 5: // 天界: 浮島
-      return wrap([[70, 30, 52], [200, 18, 64], [330, 34, 48]].map(([x, y, w]) =>
-          `<path fill="${far}" d="M${x - w} ${y} L${x + w} ${y} L${x + w * 0.3} ${y + 30} L${x} ${y + 44} L${x - w * 0.3} ${y + 30} Z"/>`).join("")
-        + [[130, 58, 40], [272, 64, 46]].map(([x, y, w]) =>
-          `<path fill="${near}" d="M${x - w} ${y} L${x + w} ${y} L${x + w * 0.3} ${y + 24} L${x} ${y + 36} L${x - w * 0.3} ${y + 24} Z"/>`).join("")
-        + `<path fill="${near}" opacity=".5" d="M0 92 L0 84 Q100 74 200 84 Q300 94 400 84 L400 92 Z"/>`);
-    case 6: // 深海: サンゴと海藻
-      return wrap(`<path fill="${far}" d="M0 92 L0 66 Q70 50 140 64 Q220 48 300 62 Q360 52 400 64 L400 92 Z"/>`
-        + [40, 120, 210, 300, 370].map((x) => `<path fill="none" stroke="${far}" stroke-width="6" stroke-linecap="round" d="M${x} 92 Q${x - 10} 66 ${x + 4} 44 Q${x + 14} 28 ${x + 2} 16"/>`).join("")
-        + [76, 168, 256, 338].map((x) => `<g stroke="${near}" stroke-width="5" stroke-linecap="round" fill="none"><path d="M${x} 92 L${x} 64 M${x} 76 L${x - 13} 62 M${x} 70 L${x + 13} 56 M${x - 13} 62 L${x - 18} 50 M${x + 13} 56 L${x + 19} 45"/></g>`).join(""));
-    default: // 1 草原: 丘と木
-      return wrap(`<path fill="${far}" d="M0 92 L0 60 Q70 36 150 54 Q230 34 310 52 Q365 42 400 56 L400 92 Z"/>`
-        + `<path fill="${near}" d="M0 92 L0 76 Q90 58 190 72 Q300 58 400 74 L400 92 Z"/>`
-        + tree(52, 66, 15, near) + tree(348, 62, 17, near) + pine(300, 44, near));
-  }
-}
-
-function skyFxSvg(areaLevel) {
-  const wrap = (inner) => `<svg viewBox="0 0 400 168" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
-  if (areaLevel === 4) { // 魔境: 嵐雲・雨・稲妻
-    const rain = Array.from({ length: 26 }, (_, i) => {
-      const x = (i * 37) % 400;
-      const y = 30 + ((i * 53) % 110);
-      return `<line x1="${x}" y1="${y}" x2="${x - 5}" y2="${y + 13}" stroke="rgba(200,210,240,.5)" stroke-width="1.6"/>`;
-    }).join("");
-    return wrap(`<g fill="#2c2942"><ellipse cx="70" cy="14" rx="95" ry="26"/><ellipse cx="215" cy="6" rx="110" ry="28"/><ellipse cx="350" cy="16" rx="95" ry="25"/></g>`
-      + `<g fill="#454166"><ellipse cx="130" cy="24" rx="80" ry="20"/><ellipse cx="300" cy="26" rx="85" ry="20"/></g>`
-      + rain
-      + `<path fill="#ffe14d" opacity=".9" d="M322 34 L306 66 L318 66 L302 96 L332 60 L319 60 L334 34 Z"/>`);
-  }
-  if (areaLevel === 5) { // 聖域: 光の筋と煌めき
-    const rays = [40, 110, 190, 270, 345].map((x) =>
-      `<path fill="rgba(255,224,130,.30)" d="M${x} 0 L${x + 26} 0 L${x + 66} 168 L${x + 6} 168 Z"/>`).join("");
-    const sparkles = [[52, 44], [128, 26], [206, 58], [284, 34], [352, 66], [92, 84], [318, 100]].map(([x, y]) =>
-      `<path fill="#ffcf4d" d="M${x} ${y - 8} L${x + 2.4} ${y - 2.4} L${x + 8} ${y} L${x + 2.4} ${y + 2.4} L${x} ${y + 8} L${x - 2.4} ${y + 2.4} L${x - 8} ${y} L${x - 2.4} ${y - 2.4} Z"/>`).join("");
-    return wrap(rays + sparkles);
-  }
-  if (areaLevel === 6) { // 深海: 水面の光と泡
-    const rays = [60, 170, 285].map((x) =>
-      `<path fill="rgba(150,225,255,.16)" d="M${x} 0 L${x + 34} 0 L${x + 84} 168 L${x + 16} 168 Z"/>`).join("");
-    const bubbles = [[46, 120, 5], [88, 84, 4], [150, 132, 6], [226, 96, 4], [292, 126, 5], [348, 76, 4], [368, 138, 6], [196, 52, 3]].map(([x, y, r]) =>
-      `<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(210,245,255,.28)" stroke="rgba(220,250,255,.65)" stroke-width="1.2"/>`).join("");
-    return wrap(rays + bubbles);
-  }
-  return "";
-}
-
-// ステージに2.5Dレイヤーを用意する（初回のみ生成、視差はポインタ移動で）
+// ステージの演出要素を用意する（初回のみ生成。背景はエリア別ドット絵画像をCSSで表示）
 function ensureLayers(stage) {
   if (stage.dataset.layersReady === "true") return;
   stage.dataset.layersReady = "true";
-  const layers = [
-    ["4", '<div class="stage-cloud c1"></div><div class="stage-cloud c2"></div>'],
-    ["6", '<div class="stage-sun"></div>'],
-    ["8", '<div class="stage-skyfx"></div>'],
-    ["14", '<div class="stage-scene"></div>'],
-    ["42", '<div class="stage-fog"></div>']
-  ];
-  for (const [depth, html] of layers) {
-    const layer = document.createElement("div");
-    layer.className = "stage-layer";
-    layer.dataset.depth = depth;
-    layer.innerHTML = html;
-    stage.insertBefore(layer, stage.firstChild);
-  }
   const vignette = document.createElement("div");
   vignette.className = "stage-vignette";
   stage.appendChild(vignette);
@@ -181,7 +67,6 @@ export function updateIdleStage(activeDino, areaLevel = 1) {
   if (stage.dataset.animating === "true") return;
 
   stage.className = `battle-stage area-bg-${areaLevel}`;
-  applyTheme(stage, areaLevel);
   enemyEl.innerHTML = "";
   enemyEl.className = "stage-actor is-enemy";
   if (bannerEl) bannerEl.textContent = "🧭 出発準備OK";
@@ -211,7 +96,6 @@ export async function playExploreSequence(activeDino, areaLevel, battleRecords) 
   if (!stage || !playerEl || !enemyEl || !activeDino) return;
   ensureLayers(stage);
 
-  applyTheme(stage, areaLevel);
   setNameChip(stage, "is-player", activeDino.name);
   stage.dataset.animating = "true";
   stage.className = `battle-stage area-bg-${areaLevel} is-walking`;
